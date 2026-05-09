@@ -9,6 +9,16 @@
   status = 200
 
 [[redirects]]
+  from = "/api/wayback/availability"
+  to = "/.netlify/functions/wayback-availability"
+  status = 200
+
+[[redirects]]
+  from = "/api/wayback/cdx"
+  to = "/.netlify/functions/wayback-cdx"
+  status = 200
+
+[[redirects]]
   from = "/api/health"
   to = "/.netlify/functions/health"
   status = 200

@@ -474,6 +474,7 @@ module.exports = {
   buildReplayUrlFromAvailabilityUrl,
   dedupeSnapshots,
   fetchAvailabilitySnapshot,
+  fetchCandidateSnapshots,
   normalizeDomain,
   parseCdxJson,
   parseRequestedDate,

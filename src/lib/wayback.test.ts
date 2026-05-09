@@ -31,9 +31,9 @@ describe('wayback helpers', () => {
     expect(buildDomainCandidates('www.example.com')).toEqual(['www.example.com', 'example.com']);
   });
 
-  test('calls the backend search endpoint and returns the search result payload', async () => {
+  test('calls the availability endpoint first and returns its snapshot when available', async () => {
     const fetchImpl = jest.fn(async (url: RequestInfo | URL) => {
-      expect(String(url)).toBe('/api/wayback/search?date=2000-06-21&domain=example.com');
+      expect(String(url)).toBe('/api/wayback/availability?date=2000-06-21&domain=example.com');
 
       return {
         ok: true,
@@ -78,6 +78,56 @@ describe('wayback helpers', () => {
         replayUrl: 'https://web.archive.org/web/20000620010101if_/http://www.example.com/',
         timestamp: '20000620010101',
       },
+    });
+  });
+
+  test('falls back to per-candidate CDX requests when availability has no snapshot', async () => {
+    const fetchImpl = jest.fn(async (url: RequestInfo | URL) => {
+      const requestUrl = String(url);
+
+      if (requestUrl === '/api/wayback/availability?date=2000-06-21&domain=example.com') {
+        return {
+          ok: true,
+          json: async () => ({
+            alternates: [],
+            candidates: ['example.com', 'www.example.com'],
+            requestedDate: '2000-06-21',
+            requestedDateLabel: 'Jun 21, 2000',
+            searchedDomain: 'example.com',
+            snapshot: null,
+          }),
+        } as Response;
+      }
+
+      expect(requestUrl).toBe('/api/wayback/cdx?date=2000-06-21&domain=example.com&candidate=example.com');
+
+      return {
+        ok: true,
+        json: async () => ({
+          alternates: [],
+          candidates: ['example.com', 'www.example.com'],
+          requestedDate: '2000-06-21',
+          requestedDateLabel: 'Jun 21, 2000',
+          searchedDomain: 'example.com',
+          snapshot: {
+            candidate: 'example.com',
+            replayUrl: 'https://web.archive.org/web/20000620010101if_/http://example.com/',
+            timestamp: '20000620010101',
+          },
+        }),
+      } as Response;
+    }) as unknown as typeof fetch;
+
+    const result = await searchWaybackForDate(
+      'example.com',
+      { day: '21', month: '06', year: '2000' },
+      fetchImpl,
+    );
+
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(result.snapshot).toMatchObject({
+      candidate: 'example.com',
+      timestamp: '20000620010101',
     });
   });
 

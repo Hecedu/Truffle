@@ -23,6 +23,7 @@ export type WaybackSnapshot = {
 
 export type WaybackSearchResult = {
   alternates?: WaybackSnapshot[];
+  candidate?: string;
   candidates?: string[];
   requestedDate?: string;
   requestedDateLabel?: string;
@@ -121,12 +122,99 @@ async function readJsonSafely(response: Response): Promise<Record<string, unknow
 function buildSearchResult(payload: WaybackSearchResult | null): WaybackSearchResult {
   return {
     alternates: Array.isArray(payload?.alternates) ? payload?.alternates : [],
+    candidate: payload?.candidate,
     candidates: Array.isArray(payload?.candidates) ? payload?.candidates : [],
     requestedDate: payload?.requestedDate,
     requestedDateLabel: payload?.requestedDateLabel,
     searchedDomain: payload?.searchedDomain,
     snapshot: payload?.snapshot ?? null,
   };
+}
+
+function parseWaybackTimestamp(value: string | undefined): number {
+  const match = String(value || '').match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/);
+
+  if (!match) {
+    return Number.POSITIVE_INFINITY;
+  }
+
+  const [, year, month, day, hour, minute, second] = match;
+
+  return Date.UTC(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+    Number(hour),
+    Number(minute),
+    Number(second),
+  );
+}
+
+function dedupeSnapshots(snapshots: WaybackSnapshot[]): WaybackSnapshot[] {
+  const seen = new Set<string>();
+
+  return snapshots.filter((snapshot) => {
+    const key = `${snapshot.timestamp} ${snapshot.original || ''}`;
+
+    if (seen.has(key)) {
+      return false;
+    }
+
+    seen.add(key);
+    return true;
+  });
+}
+
+function rankSnapshots(
+  snapshots: WaybackSnapshot[],
+  requestedDate: RequestedArchiveDate,
+  candidates: string[],
+): WaybackSnapshot[] {
+  const candidateOrder = new Map(candidates.map((candidate, index) => [candidate, index]));
+
+  return [...snapshots].sort((left, right) => {
+    const leftDistance = Math.abs(parseWaybackTimestamp(left.timestamp) - requestedDate.requestedAt);
+    const rightDistance = Math.abs(parseWaybackTimestamp(right.timestamp) - requestedDate.requestedAt);
+
+    if (leftDistance !== rightDistance) {
+      return leftDistance - rightDistance;
+    }
+
+    const leftCandidate = candidateOrder.get(left.candidate) ?? Number.POSITIVE_INFINITY;
+    const rightCandidate = candidateOrder.get(right.candidate) ?? Number.POSITIVE_INFINITY;
+
+    if (leftCandidate !== rightCandidate) {
+      return leftCandidate - rightCandidate;
+    }
+
+    return left.timestamp.localeCompare(right.timestamp);
+  });
+}
+
+async function fetchWaybackStep(
+  endpoint: string,
+  params: URLSearchParams,
+  fetchImpl: typeof fetch,
+): Promise<WaybackSearchResult> {
+  const response = await fetchImpl(`${endpoint}?${params.toString()}`, {
+    headers: {
+      accept: 'application/json',
+    },
+  });
+
+  const payload = await readJsonSafely(response);
+  const message = typeof payload?.message === 'string' ? payload.message : undefined;
+  const errorCode = typeof payload?.error === 'string' ? payload.error : undefined;
+
+  if (!response.ok) {
+    if (errorCode === 'InvalidArchiveDate') {
+      throw new InvalidArchiveDateError(message);
+    }
+
+    throw new WaybackServiceError(message);
+  }
+
+  return buildSearchResult(payload as WaybackSearchResult | null);
 }
 
 export async function searchWaybackForDate(
@@ -151,26 +239,57 @@ export async function searchWaybackForDate(
     domain: normalizedDomain,
   });
 
-  const response = await fetchImpl(`/api/wayback/search?${params.toString()}`, {
-    headers: {
-      accept: 'application/json',
-    },
-  });
+  let hadServiceResponse = false;
 
-  const payload = await readJsonSafely(response);
-  const message = typeof payload?.message === 'string' ? payload.message : undefined;
-  const errorCode = typeof payload?.error === 'string' ? payload.error : undefined;
+  try {
+    const availabilityResult = await fetchWaybackStep('/api/wayback/availability', params, fetchImpl);
+    hadServiceResponse = true;
 
-  if (!response.ok) {
-    if (errorCode === 'InvalidArchiveDate') {
-      throw new InvalidArchiveDateError(message);
+    if (availabilityResult.snapshot) {
+      return availabilityResult;
     }
-
-    throw new WaybackServiceError(message);
+  } catch (error) {
+    if (error instanceof InvalidArchiveDateError) {
+      throw error;
+    }
   }
 
-  const data = payload as WaybackSearchResult | null;
-  return buildSearchResult(data);
+  const candidates = buildDomainCandidates(normalizedDomain);
+  const snapshots: WaybackSnapshot[] = [];
+
+  for (const candidate of candidates) {
+    const cdxParams = new URLSearchParams(params);
+    cdxParams.set('candidate', candidate);
+
+    try {
+      const cdxResult = await fetchWaybackStep('/api/wayback/cdx', cdxParams, fetchImpl);
+      hadServiceResponse = true;
+
+      if (cdxResult.snapshot) {
+        snapshots.push(cdxResult.snapshot, ...(cdxResult.alternates || []));
+        break;
+      }
+    } catch (error) {
+      if (error instanceof InvalidArchiveDateError) {
+        throw error;
+      }
+    }
+  }
+
+  if (!hadServiceResponse) {
+    throw new WaybackServiceError();
+  }
+
+  const rankedSnapshots = rankSnapshots(dedupeSnapshots(snapshots), requestedDate, candidates);
+
+  return {
+    alternates: rankedSnapshots.slice(1, 6),
+    candidates,
+    requestedDate: requestedDate.isoDate,
+    requestedDateLabel: requestedDate.label,
+    searchedDomain: normalizedDomain,
+    snapshot: rankedSnapshots[0] || null,
+  };
 }
 
 export async function findClosestSnapshotForDate(

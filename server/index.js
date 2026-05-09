@@ -2,7 +2,17 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 
-const { CdxQueryError, searchCdxForClosestSnapshot } = require('./cdx');
+const {
+  CdxQueryError,
+  buildDomainCandidates,
+  dedupeSnapshots,
+  fetchCandidateSnapshots,
+  normalizeDomain,
+  parseRequestedDate,
+  rankSnapshots,
+  searchAvailabilityForClosestSnapshot,
+  searchCdxForClosestSnapshot,
+} = require('./cdx');
 
 const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT || 3001);
@@ -90,6 +100,84 @@ async function handleApiRequest(request, response, url) {
       );
 
       sendJson(response, 200, result);
+    } catch (error) {
+      const statusCode = error instanceof CdxQueryError ? error.statusCode : 500;
+      const code = error instanceof CdxQueryError ? error.code : 'UnexpectedError';
+      const message = error instanceof Error ? error.message : 'An unexpected error occurred.';
+
+      sendJson(response, statusCode, {
+        error: code,
+        message,
+      });
+    }
+
+    return;
+  }
+
+  if (request.method === 'GET' && url.pathname === '/api/wayback/availability') {
+    try {
+      const result = await searchAvailabilityForClosestSnapshot(
+        url.searchParams.get('domain'),
+        url.searchParams.get('date'),
+      );
+
+      sendJson(response, 200, result);
+    } catch (error) {
+      const statusCode = error instanceof CdxQueryError ? error.statusCode : 500;
+      const code = error instanceof CdxQueryError ? error.code : 'UnexpectedError';
+      const message = error instanceof Error ? error.message : 'An unexpected error occurred.';
+
+      sendJson(response, statusCode, {
+        error: code,
+        message,
+      });
+    }
+
+    return;
+  }
+
+  if (request.method === 'GET' && url.pathname === '/api/wayback/cdx') {
+    try {
+      const normalizedDomain = normalizeDomain(url.searchParams.get('domain'));
+      const requestedDate = parseRequestedDate(url.searchParams.get('date'));
+      const candidate = normalizeDomain(url.searchParams.get('candidate'));
+
+      if (!normalizedDomain || !normalizedDomain.includes('.')) {
+        throw new CdxQueryError('Pick a company or enter a full domain to continue.', 400, 'InvalidDomain');
+      }
+
+      if (!requestedDate) {
+        throw new CdxQueryError('Pick a valid calendar date.', 400, 'InvalidArchiveDate');
+      }
+
+      const candidates = buildDomainCandidates(normalizedDomain);
+
+      if (!candidate || !candidates.includes(candidate)) {
+        throw new CdxQueryError('Pick a valid Wayback search candidate.', 400, 'InvalidCandidate');
+      }
+
+      const result = await fetchCandidateSnapshots(candidate, requestedDate, {
+        limit: 5,
+        retryAttempts: 1,
+        retryDelayMs: 0,
+        timeoutMs: 4500,
+      });
+
+      if (!result.hadSuccessfulResponse) {
+        throw new CdxQueryError('Wayback CDX search is not responding right now. Please try again in a moment.');
+      }
+
+      const rankedSnapshots = rankSnapshots(dedupeSnapshots(result.snapshots), requestedDate, candidates);
+
+      sendJson(response, 200, {
+        alternates: rankedSnapshots.slice(1, 6),
+        candidate,
+        candidates,
+        requestedDate: requestedDate.isoDate,
+        requestedDateLabel: requestedDate.label,
+        searchedDomain: normalizedDomain,
+        snapshot: rankedSnapshots[0] || null,
+      });
     } catch (error) {
       const statusCode = error instanceof CdxQueryError ? error.statusCode : 500;
       const code = error instanceof CdxQueryError ? error.code : 'UnexpectedError';
