@@ -188,6 +188,7 @@ async function fetchJsonOnce(url, fetchImpl, timeoutMs) {
     const response = await fetchImpl(url, {
       headers: {
         accept: 'application/json',
+        'user-agent': 'Truffle Wayback client/0.1',
       },
       signal: controller.signal,
     });
