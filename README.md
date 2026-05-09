@@ -7,4 +7,7 @@ My main objective is to streamline the user experience that archive.org offers a
 
 You'll see :)
 
+## Documentation
+
+- [CDX API](docs/cdx-api.md)
 
