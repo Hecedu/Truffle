@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const {
   buildCdxQueryUrl,
   parseRequestedDate,
+  searchAvailabilityForClosestSnapshot,
   searchCdxForClosestSnapshot,
 } = require('./cdx');
 
@@ -171,6 +172,37 @@ test('searchCdxForClosestSnapshot falls back to availability when CDX has no usa
   assert.equal(result.snapshot.candidate, 'apple.com');
   assert.equal(result.snapshot.timestamp, '20190221125121');
   assert.equal(result.snapshot.replayUrl, 'https://web.archive.org/web/20190221125121if_/https://www.apple.com/');
+});
+
+test('searchAvailabilityForClosestSnapshot returns a closest snapshot without CDX queries', async () => {
+  const requestedUrls = [];
+  const fetchImpl = async (url) => {
+    requestedUrls.push(url);
+
+    return {
+      ok: true,
+      text: async () => JSON.stringify({
+        archived_snapshots: {
+          closest: {
+            available: true,
+            status: '200',
+            timestamp: '20060621085824',
+            url: 'https://web.archive.org/web/20060621085824/http://www.apple.com/',
+          },
+        },
+      }),
+    };
+  };
+
+  const result = await searchAvailabilityForClosestSnapshot('apple.com', '2006-06-21', {
+    fetchImpl,
+  });
+
+  assert.equal(requestedUrls.length, 1);
+  assert.match(requestedUrls[0], /archive\.org\/wayback\/available/);
+  assert.equal(result.snapshot.timestamp, '20060621085824');
+  assert.equal(result.snapshot.replayUrl, 'https://web.archive.org/web/20060621085824if_/http://www.apple.com/');
+  assert.deepEqual(result.alternates, []);
 });
 
 test('searchCdxForClosestSnapshot treats a successful empty availability response as no captures', async () => {

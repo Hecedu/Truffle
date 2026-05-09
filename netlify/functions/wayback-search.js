@@ -1,4 +1,8 @@
-const { CdxQueryError, searchCdxForClosestSnapshot } = require('../../server/cdx');
+const {
+  CdxQueryError,
+  searchAvailabilityForClosestSnapshot,
+  searchCdxForClosestSnapshot,
+} = require('../../server/cdx');
 
 function json(statusCode, payload) {
   return {
@@ -21,11 +25,21 @@ exports.handler = async (event) => {
 
   try {
     const params = event.queryStringParameters || {};
+
+    const availabilityResult = await searchAvailabilityForClosestSnapshot(params.domain, params.date, {
+      retryAttempts: 1,
+      timeoutMs: 6000,
+    });
+
+    if (availabilityResult.snapshot) {
+      return json(200, availabilityResult);
+    }
+
     const result = await searchCdxForClosestSnapshot(params.domain, params.date, {
       limit: 5,
-      retryAttempts: 2,
-      retryDelayMs: 250,
-      timeoutMs: 9000,
+      retryAttempts: 1,
+      retryDelayMs: 0,
+      timeoutMs: 4500,
     });
 
     return json(200, result);

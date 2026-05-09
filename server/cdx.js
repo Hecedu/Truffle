@@ -438,6 +438,30 @@ async function searchCdxForClosestSnapshot(domain, date, options = {}) {
   };
 }
 
+async function searchAvailabilityForClosestSnapshot(domain, date, options = {}) {
+  const normalizedDomain = normalizeDomain(domain);
+  const requestedDate = parseRequestedDate(date);
+
+  if (!normalizedDomain || !normalizedDomain.includes('.')) {
+    throw new CdxQueryError('Pick a company or enter a full domain to continue.', 400, 'InvalidDomain');
+  }
+
+  if (!requestedDate) {
+    throw new CdxQueryError('Pick a valid calendar date.', 400, 'InvalidArchiveDate');
+  }
+
+  const snapshot = await fetchAvailabilitySnapshot(normalizedDomain, requestedDate, options);
+
+  return {
+    alternates: [],
+    candidates: buildDomainCandidates(normalizedDomain),
+    requestedDate: requestedDate.isoDate,
+    requestedDateLabel: requestedDate.label,
+    searchedDomain: normalizedDomain,
+    snapshot,
+  };
+}
+
 module.exports = {
   CdxQueryError,
   DEFAULT_AVAILABILITY_ENDPOINT,
@@ -454,5 +478,6 @@ module.exports = {
   parseCdxJson,
   parseRequestedDate,
   rankSnapshots,
+  searchAvailabilityForClosestSnapshot,
   searchCdxForClosestSnapshot,
 };

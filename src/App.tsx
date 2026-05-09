@@ -13,6 +13,29 @@ import {
   WaybackServiceError,
 } from './lib/wayback';
 
+const SEARCH_PROGRESS_STEPS = [
+  {
+    label: 'Preparing request',
+    detail: 'Checking the domain and archive date.',
+  },
+  {
+    label: 'Contacting Truffle API',
+    detail: 'Sending the request to the deployed Wayback function.',
+  },
+  {
+    label: 'Querying Wayback CDX',
+    detail: 'Looking for captures before and after the selected date.',
+  },
+  {
+    label: 'Checking fallback snapshot',
+    detail: 'Asking Wayback availability if CDX is slow or empty.',
+  },
+  {
+    label: 'Opening archive preview',
+    detail: 'Preparing the closest capture for display.',
+  },
+]
+
 function formatSnapshotTimestamp(timestamp: string) {
   const match = timestamp.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/)
 
@@ -49,6 +72,8 @@ function App() {
   const [activeSnapshot, setActiveSnapshot] = useState<WaybackSnapshot | null>(null)
   const [isTopNavHidden, setIsTopNavHidden] = useState(false)
   const [isIframeLoading, setIsIframeLoading] = useState(false)
+  const [searchStepIndex, setSearchStepIndex] = useState(0)
+  const [searchingDomain, setSearchingDomain] = useState('')
   const [dateParts, setDateParts] = useState<DateParts>({ day: '21', month: '06', year: '2000' })
 
   const months = [
@@ -73,6 +98,8 @@ function App() {
   const maxYear = new Date().getFullYear()
   const years = Array.from({ length: maxYear - minYear + 1 }, (_, idx) => String(minYear + idx))
   const hasPreview = Boolean(searchResult && activeSnapshot)
+  const searchStep = SEARCH_PROGRESS_STEPS[searchStepIndex] || SEARCH_PROGRESS_STEPS[0]
+  const searchProgress = Math.round(((searchStepIndex + 1) / SEARCH_PROGRESS_STEPS.length) * 100)
   const availableSnapshots = [
     searchResult?.snapshot,
     ...(searchResult?.alternates || []),
@@ -100,9 +127,12 @@ function App() {
     }
 
     setIsSearching(true)
+    setSearchStepIndex(0)
+    setSearchingDomain(domainToUse)
     clearPreview()
 
     try {
+      setSearchStepIndex(1)
       const result = await searchWaybackForDate(domainToUse, dateParts)
 
       if (!result.snapshot) {
@@ -111,6 +141,7 @@ function App() {
         return
       }
 
+      setSearchStepIndex(4)
       setSearchResult(result)
       setIsIframeLoading(true)
       setActiveSnapshot(result.snapshot)
@@ -188,6 +219,16 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (!isSearching) return undefined
+
+    const intervalId = window.setInterval(() => {
+      setSearchStepIndex((currentStep) => Math.min(currentStep + 1, SEARCH_PROGRESS_STEPS.length - 2))
+    }, 1800)
+
+    return () => window.clearInterval(intervalId)
+  }, [isSearching]);
+
+  useEffect(() => {
     const storedTheme = localStorage.getItem('isThemeDark');
     if (storedTheme) {
       setIsThemeDark(JSON.parse(storedTheme));
@@ -208,10 +249,32 @@ function App() {
       }}>
       {
         isSearching ?
-          <div className='container text-center vh-100 p-5 d-flex align-items-center justify-content-center'>
-            <div>
-              <h5>One of our pigs is sniffing your website...</h5>
-              <img src={require('./Assets/pig_eating_md_clr.gif')} alt="cartoon pig eating wheat"/>
+          <div className='container text-center vh-100 p-4 d-flex align-items-center justify-content-center'>
+            <div className='truffle-loading' role='status' aria-live='polite'>
+              <img className='truffle-loading__image' src={require('./Assets/pig_eating_md_clr.gif')} alt="Archive search in progress"/>
+              <p className='truffle-loading__eyebrow'>Searching {searchingDomain || 'the archive'}</p>
+              <h5 className='truffle-loading__title'>{searchStep.label}</h5>
+              <p className='truffle-loading__detail'>{searchStep.detail}</p>
+              <div
+                className='truffle-loading__bar'
+                aria-label='Search progress'
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={searchProgress}
+                role='progressbar'
+              >
+                <div className='truffle-loading__bar-fill' style={{ width: `${searchProgress}%` }} />
+              </div>
+              <ol className='truffle-loading__steps'>
+                {SEARCH_PROGRESS_STEPS.map((step, index) => (
+                  <li
+                    key={step.label}
+                    className={index <= searchStepIndex ? 'truffle-loading__step truffle-loading__step--active' : 'truffle-loading__step'}
+                  >
+                    {step.label}
+                  </li>
+                ))}
+              </ol>
             </div>
           </div> :
           hasPreview && searchResult && activeSnapshot ?
