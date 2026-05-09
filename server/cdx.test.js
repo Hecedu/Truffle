@@ -205,6 +205,43 @@ test('searchAvailabilityForClosestSnapshot returns a closest snapshot without CD
   assert.deepEqual(result.alternates, []);
 });
 
+test('searchAvailabilityForClosestSnapshot tries www fallback candidates', async () => {
+  const requestedUrls = [];
+  const fetchImpl = async (url) => {
+    requestedUrls.push(url);
+    const requestUrl = new URL(url);
+    const targetDomain = requestUrl.searchParams.get('url');
+
+    return {
+      ok: true,
+      text: async () => JSON.stringify({
+        archived_snapshots: targetDomain === 'www.apple.com'
+          ? {
+            closest: {
+              available: true,
+              status: '200',
+              timestamp: '20000621102030',
+              url: 'https://web.archive.org/web/20000621102030/http://www.apple.com/',
+            },
+          }
+          : {},
+      }),
+    };
+  };
+
+  const result = await searchAvailabilityForClosestSnapshot('apple.com', '2000-06-21', {
+    fetchImpl,
+  });
+
+  assert.equal(requestedUrls.length, 4);
+  assert.match(requestedUrls[0], /url=apple\.com/);
+  assert.match(requestedUrls[1], /url=http%3A%2F%2Fapple\.com%2F/);
+  assert.match(requestedUrls[2], /url=https%3A%2F%2Fapple\.com%2F/);
+  assert.match(requestedUrls[3], /url=www\.apple\.com/);
+  assert.equal(result.snapshot.candidate, 'www.apple.com');
+  assert.equal(result.snapshot.timestamp, '20000621102030');
+});
+
 test('searchCdxForClosestSnapshot treats a successful empty availability response as no captures', async () => {
   const fetchImpl = async (url) => {
     const searchUrl = new URL(url);

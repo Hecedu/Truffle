@@ -34,7 +34,8 @@
 }
 
 .truffle-loading__eyebrow,
-.truffle-loading__detail {
+.truffle-loading__detail,
+.truffle-loading__meta {
   margin: 0;
 }
 
@@ -44,6 +45,11 @@
 
 .truffle-loading__title {
   margin: 0;
+}
+
+.truffle-loading__meta {
+  font-size: 0.9rem;
+  opacity: 0.72;
 }
 
 .truffle-loading__bar {
@@ -231,54 +237,6 @@
   gap: 0.45rem;
 }
 
-.truffle-preview__captures {
-  display: flex;
-  flex: 0 0 auto;
-  gap: 0.4rem;
-  overflow-x: auto;
-  padding-bottom: 0.15rem;
-}
-
-.truffle-preview__capture {
-  min-width: 180px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  padding: 0.35rem 0.5rem;
-  border: 1px solid currentColor;
-  background: transparent;
-  color: inherit;
-}
-
-.truffle-preview__capture span,
-.truffle-preview__capture small {
-  line-height: 1.2;
-}
-
-.truffle-preview__capture:hover,
-.truffle-preview__capture:focus-visible {
-  background: rgba(0, 0, 0, 0.06);
-}
-
-.truffle-preview__capture--active {
-  background: rgba(0, 128, 0, 0.12);
-}
-
-.App.text-light .truffle-preview__capture {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.App.text-light .truffle-preview__capture:hover,
-.App.text-light .truffle-preview__capture:focus-visible {
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.App.text-light .truffle-preview__capture--active {
-  border-color: #9cff9c;
-  background: rgba(156, 255, 156, 0.2);
-}
-
 .truffle-preview__frame-shell {
   position: relative;
   flex: 1;
@@ -295,7 +253,7 @@
 .truffle-preview__show-nav {
   position: absolute;
   top: 0.5rem;
-  right: 0.5rem;
+  right: 1.4rem;
   z-index: 4;
   min-width: 2rem;
   min-height: 2rem;
@@ -372,6 +330,10 @@
 
   .truffle-preview--workspace {
     padding: 0.45rem;
+  }
+
+  .truffle-preview__show-nav {
+    right: 1rem;
   }
 
   .truffle-preview__frame {

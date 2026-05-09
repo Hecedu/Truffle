@@ -87,12 +87,10 @@ test('supports immersive preview navigation controls and iframe loading state', 
 
   fireEvent.click(screen.getByRole('button', { name: /hide top navigation/i }));
   expect(container.querySelector('.truffle-topbar')).not.toBeInTheDocument();
-  expect(container.querySelector('.truffle-preview__captures')).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: /show top navigation/i })).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: /show top navigation/i }));
   expect(container.querySelector('.truffle-topbar')).toBeInTheDocument();
-  expect(container.querySelector('.truffle-preview__captures')).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: /close preview/i }));
   expect(screen.queryByTitle(/archived preview of example.com/i)).not.toBeInTheDocument();

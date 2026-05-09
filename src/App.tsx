@@ -10,55 +10,32 @@ import {
   searchWaybackForDate,
   WaybackSearchResult,
   WaybackSnapshot,
+  WaybackSearchProgress,
   WaybackServiceError,
 } from './lib/wayback';
 
-const SEARCH_PROGRESS_STEPS = [
+const SEARCH_PROGRESS_STEPS: { step: WaybackSearchProgress['step'], label: string }[] = [
   {
+    step: 'prepare',
     label: 'Preparing request',
-    detail: 'Checking the domain and archive date.',
   },
   {
-    label: 'Contacting Truffle API',
-    detail: 'Sending the request to the deployed Wayback function.',
+    step: 'availability',
+    label: 'Checking availability',
   },
   {
-    label: 'Querying Wayback CDX',
-    detail: 'Looking for captures before and after the selected date.',
+    step: 'cdx-before',
+    label: 'CDX before',
   },
   {
-    label: 'Checking fallback snapshot',
-    detail: 'Asking Wayback availability if CDX is slow or empty.',
+    step: 'cdx-after',
+    label: 'CDX after',
   },
   {
+    step: 'complete',
     label: 'Opening archive preview',
-    detail: 'Preparing the closest capture for display.',
   },
 ]
-
-function formatSnapshotTimestamp(timestamp: string) {
-  const match = timestamp.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/)
-
-  if (!match) {
-    return timestamp
-  }
-
-  const [, year, month, day, hour, minute, second] = match
-  const date = new Date(Date.UTC(
-    Number(year),
-    Number(month) - 1,
-    Number(day),
-    Number(hour),
-    Number(minute),
-    Number(second),
-  ))
-
-  return `${new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'UTC',
-  }).format(date)} UTC`
-}
 
 function App() {
   const [isThemeDark, setIsThemeDark] = useState(false)
@@ -72,7 +49,10 @@ function App() {
   const [activeSnapshot, setActiveSnapshot] = useState<WaybackSnapshot | null>(null)
   const [isTopNavHidden, setIsTopNavHidden] = useState(false)
   const [isIframeLoading, setIsIframeLoading] = useState(false)
-  const [searchStepIndex, setSearchStepIndex] = useState(0)
+  const [searchProgressState, setSearchProgressState] = useState<WaybackSearchProgress>({
+    detail: 'Preparing archive search.',
+    step: 'prepare',
+  })
   const [searchingDomain, setSearchingDomain] = useState('')
   const [dateParts, setDateParts] = useState<DateParts>({ day: '21', month: '06', year: '2000' })
 
@@ -98,12 +78,17 @@ function App() {
   const maxYear = new Date().getFullYear()
   const years = Array.from({ length: maxYear - minYear + 1 }, (_, idx) => String(minYear + idx))
   const hasPreview = Boolean(searchResult && activeSnapshot)
+  const visibleProgressStep = searchProgressState.step === 'availability-hit' || searchProgressState.step === 'best-effort'
+    ? 'complete'
+    : searchProgressState.step === 'cdx-hit'
+      ? 'cdx-after'
+      : searchProgressState.step
+  const searchStepIndex = Math.max(
+    0,
+    SEARCH_PROGRESS_STEPS.findIndex((step) => step.step === visibleProgressStep),
+  )
   const searchStep = SEARCH_PROGRESS_STEPS[searchStepIndex] || SEARCH_PROGRESS_STEPS[0]
   const searchProgress = Math.round(((searchStepIndex + 1) / SEARCH_PROGRESS_STEPS.length) * 100)
-  const availableSnapshots = [
-    searchResult?.snapshot,
-    ...(searchResult?.alternates || []),
-  ].filter((snapshot): snapshot is WaybackSnapshot => Boolean(snapshot))
 
   const clearPreview = () => {
     setSearchResult(null)
@@ -127,13 +112,15 @@ function App() {
     }
 
     setIsSearching(true)
-    setSearchStepIndex(0)
+    setSearchProgressState({
+      detail: `Preparing ${domainToUse} for ${formatArchiveDateLabel(dateParts)}.`,
+      step: 'prepare',
+    })
     setSearchingDomain(domainToUse)
     clearPreview()
 
     try {
-      setSearchStepIndex(1)
-      const result = await searchWaybackForDate(domainToUse, dateParts)
+      const result = await searchWaybackForDate(domainToUse, dateParts, fetch, setSearchProgressState)
 
       if (!result.snapshot) {
         setIsSearching(false)
@@ -141,7 +128,11 @@ function App() {
         return
       }
 
-      setSearchStepIndex(4)
+      setSearchProgressState({
+        candidate: result.snapshot.candidate,
+        detail: 'Opening archive preview.',
+        step: 'complete',
+      })
       setSearchResult(result)
       setIsIframeLoading(true)
       setActiveSnapshot(result.snapshot)
@@ -219,16 +210,6 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!isSearching) return undefined
-
-    const intervalId = window.setInterval(() => {
-      setSearchStepIndex((currentStep) => Math.min(currentStep + 1, SEARCH_PROGRESS_STEPS.length - 2))
-    }, 1800)
-
-    return () => window.clearInterval(intervalId)
-  }, [isSearching]);
-
-  useEffect(() => {
     const storedTheme = localStorage.getItem('isThemeDark');
     if (storedTheme) {
       setIsThemeDark(JSON.parse(storedTheme));
@@ -254,7 +235,11 @@ function App() {
               <img className='truffle-loading__image' src={require('./Assets/pig_eating_md_clr.gif')} alt="Archive search in progress"/>
               <p className='truffle-loading__eyebrow'>Searching {searchingDomain || 'the archive'}</p>
               <h5 className='truffle-loading__title'>{searchStep.label}</h5>
-              <p className='truffle-loading__detail'>{searchStep.detail}</p>
+              <p className='truffle-loading__detail'>{searchProgressState.detail}</p>
+              {
+                searchProgressState.candidate ?
+                  <p className='truffle-loading__meta'>Candidate: {searchProgressState.candidate}</p> : <></>
+              }
               <div
                 className='truffle-loading__bar'
                 aria-label='Search progress'
@@ -382,27 +367,6 @@ function App() {
               }
 
               <section className={`truffle-preview truffle-preview--workspace ${isTopNavHidden ? 'truffle-preview--nav-hidden' : ''} text-start`}>
-                {
-                  !isTopNavHidden ?
-                    <div className='truffle-preview__captures'>
-                      {availableSnapshots.map((snapshot) => (
-                        <button
-                          key={`${snapshot.timestamp}-${snapshot.original || snapshot.candidate}`}
-                          type='button'
-                          className={`truffle-preview__capture ${snapshot.replayUrl === activeSnapshot.replayUrl ? 'truffle-preview__capture--active' : ''}`}
-                          onClick={() => {
-                            if (snapshot.replayUrl === activeSnapshot.replayUrl) return
-                            setIsIframeLoading(true)
-                            setActiveSnapshot(snapshot)
-                          }}
-                        >
-                          <span>{formatSnapshotTimestamp(snapshot.timestamp)}</span>
-                          <small>{snapshot.original || snapshot.candidate}</small>
-                        </button>
-                      ))}
-                    </div> : <></>
-                }
-
                 <div className='truffle-preview__frame-shell'>
                   {
                     isTopNavHidden ?

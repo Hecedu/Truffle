@@ -1,5 +1,6 @@
 const {
   CdxQueryError,
+  buildBestEffortSnapshot,
   buildDomainCandidates,
   dedupeSnapshots,
   fetchCandidateSnapshots,
@@ -55,7 +56,15 @@ exports.handler = async (event) => {
     });
 
     if (!result.hadSuccessfulResponse) {
-      throw new CdxQueryError('Wayback CDX search is not responding right now. Please try again in a moment.');
+      return json(200, {
+        alternates: [],
+        candidate,
+        candidates,
+        requestedDate: requestedDate.isoDate,
+        requestedDateLabel: requestedDate.label,
+        searchedDomain: normalizedDomain,
+        snapshot: buildBestEffortSnapshot(candidate, requestedDate),
+      });
     }
 
     const rankedSnapshots = rankSnapshots(dedupeSnapshots(result.snapshots), requestedDate, candidates);

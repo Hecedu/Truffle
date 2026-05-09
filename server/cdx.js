@@ -302,6 +302,24 @@ async function fetchCandidateSnapshots(candidate, requestedDate, options = {}) {
   };
 }
 
+async function fetchCandidateSnapshotsForDirection(candidate, requestedDate, direction, options = {}) {
+  const fetchImpl = options.fetchImpl || fetch;
+  const endpoint = options.endpoint || DEFAULT_CDX_ENDPOINT;
+  const requestOptions = {
+    retryAttempts: options.retryAttempts ?? DEFAULT_RETRY_ATTEMPTS,
+    retryDelayMs: options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS,
+    timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+  };
+  const limit = options.limit || DEFAULT_RESULTS_PER_SIDE;
+  const payload = await fetchJson(
+    buildCdxQueryUrl(endpoint, { candidate, requestedDate, direction, limit }),
+    fetchImpl,
+    requestOptions,
+  );
+
+  return parseCdxJson(payload, candidate);
+}
+
 function dedupeSnapshots(snapshots) {
   const seen = new Set();
 
@@ -360,13 +378,35 @@ async function fetchAvailabilitySnapshot(domain, requestedDate, options = {}) {
   }
 
   return {
-    candidate: domain,
+    candidate: normalizeDomain(domain),
     digest: '',
     mimetype: '',
     original: closest.url,
     replayUrl: buildReplayUrlFromAvailabilityUrl(closest.timestamp, closest.url),
     statuscode: closest.status || '',
     timestamp: closest.timestamp,
+  };
+}
+
+function buildAvailabilityTargets(candidate) {
+  return [
+    candidate,
+    `http://${candidate}/`,
+    `https://${candidate}/`,
+  ];
+}
+
+function buildBestEffortSnapshot(candidate, requestedDate) {
+  const original = `http://${candidate}/`;
+
+  return {
+    candidate,
+    digest: '',
+    mimetype: '',
+    original,
+    replayUrl: buildReplayUrl(requestedDate.waybackTimestamp, original),
+    statuscode: '',
+    timestamp: requestedDate.waybackTimestamp,
   };
 }
 
@@ -423,7 +463,7 @@ async function searchCdxForClosestSnapshot(domain, date, options = {}) {
   }
 
   if (!hadSuccessfulResponse) {
-    throw new CdxQueryError('Wayback CDX search is not responding right now. Please try again in a moment.');
+    successfulSnapshots.push(buildBestEffortSnapshot(candidates[0], requestedDate));
   }
 
   const rankedSnapshots = rankSnapshots(dedupeSnapshots(successfulSnapshots), requestedDate, candidates);
@@ -450,11 +490,27 @@ async function searchAvailabilityForClosestSnapshot(domain, date, options = {}) 
     throw new CdxQueryError('Pick a valid calendar date.', 400, 'InvalidArchiveDate');
   }
 
-  const snapshot = await fetchAvailabilitySnapshot(normalizedDomain, requestedDate, options);
+  const candidates = buildDomainCandidates(normalizedDomain);
+  let snapshot = null;
+
+  for (const candidate of candidates) {
+    for (const target of buildAvailabilityTargets(candidate)) {
+      snapshot = await fetchAvailabilitySnapshot(target, requestedDate, options);
+
+      if (snapshot) {
+        snapshot.candidate = candidate;
+        break;
+      }
+    }
+
+    if (snapshot) {
+      break;
+    }
+  }
 
   return {
     alternates: [],
-    candidates: buildDomainCandidates(normalizedDomain),
+    candidates,
     requestedDate: requestedDate.isoDate,
     requestedDateLabel: requestedDate.label,
     searchedDomain: normalizedDomain,
@@ -474,7 +530,10 @@ module.exports = {
   buildReplayUrlFromAvailabilityUrl,
   dedupeSnapshots,
   fetchAvailabilitySnapshot,
+  buildAvailabilityTargets,
+  buildBestEffortSnapshot,
   fetchCandidateSnapshots,
+  fetchCandidateSnapshotsForDirection,
   normalizeDomain,
   parseCdxJson,
   parseRequestedDate,
