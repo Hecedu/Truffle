@@ -11,3 +11,4 @@ You'll see :)
 
 - [CDX API](docs/cdx-api.md)
 
+hosted at https://truffle.hectormagana.art
