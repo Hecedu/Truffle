@@ -229,6 +229,17 @@ HEAD_R = (0.38, 0.35, 0.36)
 EYE_C = Vector((0.175, -0.895, 0.85))
 EYE_R = 0.125
 EYE_SX = 0.86         # eyes are slightly narrower than tall
+# The eyelid is a shell around the eye that swings down about X to blink. The
+# eye bulges out of the head, so from the side a lot of eyeball shows: the
+# shell has to wrap well past a hemisphere (LID_SPAN) or a closed lid leaves a
+# wedge of white behind its back edge. Angles are measured from straight up,
+# towards the face.
+LID_R = 1.17          # shell radius, in eye radii: its flat facets must clear the pupil's catch-light
+LID_SPAN = 108        # half-angle of the shell
+LID_OPEN_EDGE = 36    # where the shell's front edge sits when the eye is open
+LID_SHUT_CENTRE = 66  # where the shell's middle points when the eye is shut
+LID_OPEN_CENTRE = LID_OPEN_EDGE - LID_SPAN
+LID_SHUT = LID_SHUT_CENTRE - LID_OPEN_CENTRE   # degrees the eyelid bone turns to shut the eye
 LEG_X = 0.21
 FORE_Y = -0.28
 HIND_Y = 0.44
@@ -324,21 +335,22 @@ def build_geometry():
         add_ellipsoid_y(pc + Vector((side * 0.020, -0.012, 0.028)), (0.017, 0.008, 0.019), 6, 4, "white",
                         lambda p: {"head": 1.0}, tfn=lambda p: 1.0)
 
-        # Eyelid: spherical cap around direction d. At rest it sits on top of
-        # the eye, tipped well back and slightly outward so the eyes look
-        # open and soft; rotating its bone about X swings it down to blink.
+        # Eyelid: spherical shell around direction d. At rest it is tipped
+        # right back, so only its front edge shows as an upper lid and the
+        # rest lines the socket; rotating its bone about X swings it down to
+        # blink. It is tilted slightly outward so the open eyes look soft.
         lid_bone = "eyelid_L" if side > 0 else "eyelid_R"
-        d = (Matrix.Rotation(math.radians(side * -12), 3, "Y") @ Matrix.Rotation(math.radians(-52), 3, "X")
+        d = (Matrix.Rotation(math.radians(side * -12), 3, "Y") @ Matrix.Rotation(math.radians(LID_OPEN_CENTRE), 3, "X")
              @ Vector((0, 0, 1)))
         u = d.cross(Vector((0, 1, 0))).normalized()
         v = d.cross(u).normalized()
-        lid_r = EYE_R * 1.22
+        lid_r = EYE_R * LID_R
         lid_rings = []
-        for phi_deg in (86, 58, 29):
+        for phi_deg in (LID_SPAN, 86, 64, 42, 21):
             phi = math.radians(phi_deg)
             lid_rings.append([
                 eye_shape(c, lid_r * (math.sin(phi) * (math.cos(a) * u + math.sin(a) * v) + math.cos(phi) * d))
-                for a in [2 * math.pi * j / 10 for j in range(10)]
+                for a in [2 * math.pi * j / 12 for j in range(12)]
             ])
         add_loft(lid_rings, "lid", lambda p, b=lid_bone: {b: 1.0}, cap1=eye_shape(c, lid_r * d), inside=c,
                  tfn=lambda p, c=c: 0.5 + (p.z - c.z) / (2 * EYE_R))
@@ -576,10 +588,13 @@ def build_animations(rig):
 
     # ---- Blink: only the eyelids, so it can be layered on anything -----
     act = new_action(rig, "Blink")
-    for f, a in ((1, 0), (4, 120), (6, 120), (10, 0)):
+    # Keys sit on odd frames only: the export samples every second frame from
+    # frame 1, and a key it steps over (the shut eye, or the last, open one)
+    # would never make it into the file. Shuts fast, opens a little slower.
+    for f, a in ((1, 0), (5, LID_SHUT), (7, LID_SHUT), (11, 0)):
         key(rig, "eyelid_L", f, rx=a)
         key(rig, "eyelid_R", f, rx=a)
-    actions.append((act, 1, 10))
+    actions.append((act, 1, 11))
 
     # ---- Walk: 24-frame bouncy trot in place, loops --------------------
     act = new_action(rig, "Walk")
@@ -669,7 +684,7 @@ def build_animations(rig):
             key(rig, "hindleg_upper" + s, 1 + f, rx=53 * k)
             key(rig, "hindleg_lower" + s, 1 + f, rx=-106 * k)
             key(rig, "hindleg_hoof" + s, 1 + f, rx=50 * k)
-            key(rig, "eyelid" + s, 1 + f, rx=120 * lids)
+            key(rig, "eyelid" + s, 1 + f, rx=LID_SHUT * lids)
             key(rig, "ear" + s, 1 + f, rx=18 * k + 3 * breath)
         key(rig, "neck", 1 + f, rx=10 * k)
         key(rig, "head", 1 + f, rx=14 * k + 2.5 * breath)
@@ -761,7 +776,7 @@ def build_animations(rig):
         key(rig, "jaw", 1 + f, rx=0)
         for s, sign in (("_L", 1), ("_R", -1)):
             key(rig, "ear" + s, 1 + f, rx=26 * e, ry=sign * 18 * e)
-            key(rig, "eyelid" + s, 1 + f, rx=62 * e)
+            key(rig, "eyelid" + s, 1 + f, rx=60 * e)
         key(rig, "tail_01", 1 + f, rx=28 * e)
         key(rig, "tail_02", 1 + f, rx=16 * e)
     actions.append((act, 1, n + 1))

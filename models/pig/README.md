@@ -24,7 +24,7 @@ animations in `build_pig.py` and re-run, rather than editing them by hand.
 
 ## Asset facts
 
-- 1,931 triangles, one mesh primitive, one material, one 64x64 PNG texture (nearest-filtered).
+- 2,047 triangles, one mesh primitive, one material, one 64x64 PNG texture (nearest-filtered).
 - 27 bones: `root`, `hips`, `spine`, `chest`, `neck`, `head`, `snout`, `jaw`, `ear_L/R`,
   `eyelid_L/R`, `tail_01..03`, and `foreleg_/hindleg_` + `upper/lower/hoof` + `_L/_R`.
 - At most 2 bone influences per vertex.
@@ -32,7 +32,8 @@ animations in `build_pig.py` and re-run, rather than editing them by hand.
   `Idle` (2 s loop), `Walk` (1 s loop, in place), `Eat` (1 s loop), and the one-shot tricks
   `Hop` (1 s), `Sleep` (5 s: lies down, dozes, gets up), `Dig` (2 s), `Sniff` (2 s), `Oink` (1.25 s).
   `Eager` (0.5 s loop, begging for a truffle) and `Sad` (3 s, after losing one) are used by the truffle game.
-  `Blink` (0.3 s) only moves the eyelids, so it can be layered over the others.
+  `Blink` (0.4 s) only moves the eyelids, so it can be layered over the others. Each eyelid is a
+  shell that wraps well past half the eye, so a shut eye is covered from the side as well as the front.
 - The pig faces +Z in glTF space (Y up) and stands on the origin; it is about 1.4 units tall.
 
 ## Using it on the site
