@@ -389,6 +389,11 @@
   min-height: 0;
   border: 0;
   background: white;
+  /* .App--dark sets color-scheme: dark, which the iframe inherits. Safari then
+     paints the archived page on a dark canvas with dark-mode defaults, so pages
+     that never set their own background turn black. Archived sites predate
+     dark mode: always render them light. */
+  color-scheme: light;
 }
 
 /* ---------- Drawn controls, shared by every era from portal on ---------- */
