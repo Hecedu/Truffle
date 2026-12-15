@@ -33,6 +33,13 @@
   height: auto;
 }
 
+.truffle-loading__scene {
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  border-bottom: 1px solid currentColor; /* the ground the pig digs in */
+}
+
 .truffle-loading__eyebrow,
 .truffle-loading__detail,
 .truffle-loading__meta {
@@ -199,23 +206,63 @@
   color: green;
 }
 
-.truffle-topbar__suggestions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  overflow-x: auto;
-  padding-bottom: 0.15rem;
+.truffle-suggest {
+  position: relative;
   text-align: left;
+}
+
+.truffle-suggest--landing {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.truffle-topbar__input .truffle-suggest__input {
+  width: 100%;
+}
+
+/* Floats under the box, over the page, so the page never moves for it. */
+.truffle-suggest__menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 20;
+  min-width: 100%;
+  max-width: min(420px, 90vw);
+  max-height: 40vh;
+  overflow-y: auto;
+  margin: 2px 0 0;
+  padding: 2px;
+  list-style: none;
+  border: 1px solid currentColor;
+  box-shadow: 3px 3px 0 currentColor;
+}
+
+.truffle-suggest__option,
+.truffle-suggest__status {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.1rem 0.4rem;
   white-space: nowrap;
 }
 
-.truffle-topbar__suggestion-list {
-  display: flex;
-  gap: 0.35rem;
+.truffle-suggest__option {
+  cursor: pointer;
 }
 
-.truffle-topbar__suggestion-list button {
-  padding: 0.18rem 0.45rem;
+.truffle-suggest__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.truffle-suggest__domain {
+  color: green;
+}
+
+.truffle-suggest__option--active,
+.truffle-suggest__option--active .truffle-suggest__domain {
+  background: #000080;
+  color: white;
 }
 
 .truffle-topbar__error {
@@ -374,4 +421,55 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+/* The pet pig lives on the divider: its track spans the line, the canvas
+   slides along it, and the line gives up its own top margin so the hooves
+   rest on it. */
+.truffle-pig-perch {
+  margin-bottom: -2px;
+  pointer-events: none;
+}
+
+.truffle-pig-ground {
+  margin-top: 0;
+}
+
+.truffle-pig-track {
+  position: relative;
+  width: 100%;
+}
+
+.truffle-pig {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  pointer-events: auto;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.truffle-pig-bubble {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+/* The truffle spawns in the lower-left corner of the page and can be dragged
+   anywhere; its script sets left/top. */
+.truffle-truffle {
+  position: fixed;
+  z-index: 5;
+  image-rendering: pixelated;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.truffle-pig-hearts {
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
 }

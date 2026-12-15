@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import "bootstrap/dist/css/bootstrap.min.css"
 import './App.css';
+import DomainSearchInput, { CompanySuggestion } from './DomainSearchInput';
 import {
   DateParts,
   formatArchiveDateLabel,
@@ -13,6 +14,12 @@ import {
   WaybackSearchProgress,
   WaybackServiceError,
 } from './lib/wayback';
+
+// three.js is only fetched when the pig is shown, and only where WebGL exists.
+const PigViewer = React.lazy(() => import('./PigViewer'));
+const PigSearchViewer = React.lazy(() => import('./PigSearchViewer'));
+const TruffleViewer = React.lazy(() => import('./TruffleViewer'));
+const canShowPig = typeof window !== 'undefined' && 'WebGLRenderingContext' in window;
 
 const SEARCH_PROGRESS_STEPS: { step: WaybackSearchProgress['step'], label: string }[] = [
   {
@@ -37,13 +44,18 @@ const SEARCH_PROGRESS_STEPS: { step: WaybackSearchProgress['step'], label: strin
   },
 ]
 
+const COMPANY_LOOKUP_DELAY_MS = 200;
+
 function App() {
   const [isThemeDark, setIsThemeDark] = useState(false)
   const [isSearching, setIsSearching] = useState(false)
   const [error, setError] = useState('')
   const [companyQuery, setCompanyQuery] = useState('')
   const [selectedDomain, setSelectedDomain] = useState('')
-  const [suggestions, setSuggestions] = useState<{ name: string, domain: string, logo?: string }[]>([])
+  const [suggestions, setSuggestions] = useState<CompanySuggestion[]>([])
+  // Company lookups wait for a pause in typing, and only the latest one may answer.
+  const lookupTimer = useRef<number>()
+  const lookupId = useRef(0)
   const [isLoadingCompanies, setIsLoadingCompanies] = useState(false)
   const [searchResult, setSearchResult] = useState<WaybackSearchResult | null>(null)
   const [activeSnapshot, setActiveSnapshot] = useState<WaybackSnapshot | null>(null)
@@ -111,6 +123,8 @@ function App() {
       return
     }
 
+    cancelCompanyLookup()
+    setSuggestions([])
     setIsSearching(true)
     setSearchProgressState({
       detail: `Preparing ${domainToUse} for ${formatArchiveDateLabel(dateParts)}.`,
@@ -154,32 +168,42 @@ function App() {
     localStorage.setItem('isThemeDark', JSON.stringify(!isThemeDark));
     setIsThemeDark(!isThemeDark);
   }
-  const companyChangeHandler = async (e: React.FormEvent<HTMLInputElement>) => {
-    const value = e.currentTarget.value
+  const cancelCompanyLookup = () => {
+    window.clearTimeout(lookupTimer.current);
+    lookupId.current += 1; // any answer still on its way is now out of date
+    setIsLoadingCompanies(false);
+  }
+  const companyChangeHandler = (value: string) => {
     setCompanyQuery(value);
     setSelectedDomain('');
     setError('');
+    cancelCompanyLookup();
 
     if (value.trim().length < 2) {
       setSuggestions([]);
       return;
     }
 
+    const id = lookupId.current;
     setIsLoadingCompanies(true);
-    try {
-      const response = await fetch(`https://autocomplete.clearbit.com/v1/companies/suggest?query=${encodeURIComponent(value)}`)
+    lookupTimer.current = window.setTimeout(async () => {
+      let companies: CompanySuggestion[] = [];
+      try {
+        const response = await fetch(`https://autocomplete.clearbit.com/v1/companies/suggest?query=${encodeURIComponent(value)}`)
 
-      if (!response.ok) {
-        throw new Error(`Autocomplete request failed with status ${response.status}`)
+        if (!response.ok) {
+          throw new Error(`Autocomplete request failed with status ${response.status}`)
+        }
+
+        companies = (await response.json()) || [];
+      } catch (_) {
+        companies = [];
       }
-
-      const companies = await response.json()
-      setSuggestions(companies || []);
-    } catch (_) {
-      setSuggestions([]);
-    } finally {
-      setIsLoadingCompanies(false);
-    }
+      if (id === lookupId.current) {
+        setSuggestions(companies);
+        setIsLoadingCompanies(false);
+      }
+    }, COMPANY_LOOKUP_DELAY_MS);
   }
   const onSuggestionClick = (domain: string) => {
     setSelectedDomain(normalizeDomain(domain));
@@ -232,7 +256,15 @@ function App() {
         isSearching ?
           <div className='container text-center vh-100 p-4 d-flex align-items-center justify-content-center'>
             <div className='truffle-loading' role='status' aria-live='polite'>
-              <img className='truffle-loading__image' src={require('./Assets/pig_eating_md_clr.gif')} alt="Archive search in progress"/>
+              {
+                // The 3D pig hunts for truffles while the search runs; the old GIF
+                // stands in while it loads and wherever WebGL is missing.
+                canShowPig ?
+                  <React.Suspense fallback={<img className='truffle-loading__image' src={require('./Assets/pig_eating_md_clr.gif')} alt="Archive search in progress"/>}>
+                    <PigSearchViewer label='Archive search in progress' />
+                  </React.Suspense> :
+                  <img className='truffle-loading__image' src={require('./Assets/pig_eating_md_clr.gif')} alt="Archive search in progress"/>
+              }
               <p className='truffle-loading__eyebrow'>Searching {searchingDomain || 'the archive'}</p>
               <h5 className='truffle-loading__title'>{searchStep.label}</h5>
               <p className='truffle-loading__detail'>{searchProgressState.detail}</p>
@@ -314,13 +346,15 @@ function App() {
 
                     <div className='truffle-topbar__row truffle-topbar__row--controls'>
                       <form className='truffle-topbar__form' onSubmit={getWebsite}>
-                        <input
-                          aria-label='Company or domain'
+                        <DomainSearchInput
                           className='truffle-topbar__input'
                           value={companyQuery}
                           onChange={companyChangeHandler}
-                          placeholder={"Name or Domain"}
-                        ></input>
+                          onPick={onSuggestionClick}
+                          suggestions={suggestions}
+                          isLoading={isLoadingCompanies}
+                          isDark={isThemeDark}
+                        />
                         <button type='submit'>Dig!</button>
                       </form>
                       <div className='truffle-topbar__dates'>
@@ -341,24 +375,6 @@ function App() {
                         </select>
                       </div>
                     </div>
-
-                    {
-                      isLoadingCompanies || suggestions.length > 0 ?
-                        <div className='truffle-topbar__suggestions'>
-                          {isLoadingCompanies && <small>Finding companies...</small>}
-                          <div className='truffle-topbar__suggestion-list'>
-                            {suggestions.map((company) => (
-                              <button
-                                key={company.domain}
-                                type='button'
-                                onClick={() => onSuggestionClick(company.domain)}
-                              >
-                                {company.name} ({company.domain})
-                              </button>
-                            ))}
-                          </div>
-                        </div> : <></>
-                    }
 
                     {
                       error ? <p className='truffle-topbar__error'>{error}</p> : <></>
@@ -399,6 +415,12 @@ function App() {
               </section>
             </div> :
             <div className='container p-4 d-flex flex-column align-items-center justify-content-center vh-100'>
+              {
+                canShowPig ?
+                  <React.Suspense fallback={null}>
+                    <TruffleViewer />
+                  </React.Suspense> : <></>
+              }
               <div className='w-100 truffle-shell'>
                 <div className='text-center'>
                   {
@@ -406,31 +428,17 @@ function App() {
                   }
                   <p>Dig the past of your favorite websites...</p>
                   <form onSubmit={getWebsite}>
-                    <input
-                      aria-label='Company or domain'
+                    <DomainSearchInput
+                      className='truffle-suggest--landing'
                       value={companyQuery}
                       onChange={companyChangeHandler}
-                      placeholder={"Name or Domain"}
-                    ></input>
+                      onPick={onSuggestionClick}
+                      suggestions={suggestions}
+                      isLoading={isLoadingCompanies}
+                      isDark={isThemeDark}
+                    />
                     <button type='submit' className='mx-2'>Dig!</button>
                   </form>
-                  <div className='my-2'>
-                    {isLoadingCompanies && <small>Finding companies...</small>}
-                    <div
-                      className='d-flex flex-wrap justify-content-center gap-2 mx-auto'
-                      style={{ maxWidth: '520px' }}
-                    >
-                      {suggestions.map((company) => (
-                        <button
-                          key={company.domain}
-                          type='button'
-                          onClick={() => onSuggestionClick(company.domain)}
-                        >
-                          {company.name} ({company.domain})
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                   <div className='d-flex justify-content-center gap-2 my-2'>
                     <select value={dateParts.month} onChange={dateChangeHandler('month')} aria-label='Select month'>
                       {months.map((month) => (
@@ -454,7 +462,15 @@ function App() {
                     error ? <p style={{ color: 'red' }}>{error}</p> : <></>
                   }
                 </div>
-                <hr></hr>
+                {
+                  canShowPig ?
+                    <div className='truffle-pig-perch'>
+                      <React.Suspense fallback={null}>
+                        <PigViewer />
+                      </React.Suspense>
+                    </div> : <></>
+                }
+                <hr className={canShowPig ? 'truffle-pig-ground' : undefined}></hr>
                 <div className='d-flex'>
                   <div>
                     <img className='img-fluid' src={require('./Assets/bllage.gif')} alt="B Llage logo continuously spinning"/>
