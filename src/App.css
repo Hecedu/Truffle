@@ -56,7 +56,9 @@
   color: var(--link);
 }
 
-.App a:visited {
+/* A link drawn as a button keeps the button's text colour once visited.
+   :where() adds no specificity, so era link rules still win as before. */
+.App a:where(:not(.App--styled .truffle-btn)):visited {
   color: var(--link-visited, var(--link));
 }
 
