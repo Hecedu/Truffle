@@ -99,6 +99,19 @@ export function formatArchiveDateLabel({ day, month, year }: DateParts): string 
   return `${monthLabel} ${Number(day)}, ${year}`;
 }
 
+// The date a snapshot was captured, from its Wayback timestamp (YYYYMMDDhhmmss).
+export function formatSnapshotDateLabel(timestamp: string): string | null {
+  const match = timestamp.match(/^(\d{4})(\d{2})(\d{2})/);
+
+  if (!match) {
+    return null;
+  }
+
+  const [, year, month, day] = match;
+
+  return formatArchiveDateLabel({ day, month, year });
+}
+
 export function buildRequestedArchiveDate(parts: DateParts): RequestedArchiveDate | null {
   const year = Number(parts.year);
   const month = Number(parts.month);

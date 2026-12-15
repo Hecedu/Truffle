@@ -34,6 +34,7 @@ const archiveResult: WaybackSearchResult = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  localStorage.clear();
 
   global.fetch = jest.fn(async () => ({
     ok: true,
@@ -75,6 +76,8 @@ test('renders an iframe preview after a successful archive search', async () => 
     'href',
     'https://web.archive.org/web/20000620010101if_/http://www.example.com/',
   );
+  // The note gives the date the snapshot was captured, not the date asked for.
+  expect(screen.getByText('Closest archived page found: Jun 20, 2000')).toBeInTheDocument();
 });
 
 test('supports immersive preview navigation controls and iframe loading state', async () => {
@@ -94,4 +97,55 @@ test('supports immersive preview navigation controls and iframe loading state', 
 
   fireEvent.click(screen.getByRole('button', { name: /close preview/i }));
   expect(screen.queryByTitle(/archived preview of example.com/i)).not.toBeInTheDocument();
+});
+
+test('the era is chosen in the era gallery, not by the date', () => {
+  const { container } = render(<App />);
+  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+  const page = () => container.querySelector('.App');
+
+  expect(page()).toHaveAttribute('data-era', 'geocities');
+
+  fireEvent.change(screen.getByLabelText(/select year/i), { target: { value: '2024' } });
+  expect(page()).toHaveAttribute('data-era', 'geocities');
+
+  fireEvent.click(screen.getByRole('button', { name: /choose an era/i }));
+  const gallery = screen.getByRole('dialog', { name: /the era gallery/i });
+  // The era the page is wearing stands in the centre of the carousel.
+  expect(screen.getByRole('button', { name: /^homepage era, 1995–2000$/i })).toHaveAttribute('aria-current', 'true');
+
+  // Turning the carousel, by button or by keyboard, changes the page straight away.
+  fireEvent.click(screen.getByRole('button', { name: /next era/i }));
+  expect(page()).toHaveAttribute('data-era', 'portal');
+  fireEvent.keyDown(gallery, { key: 'ArrowRight' });
+  expect(page()).toHaveAttribute('data-era', 'web2');
+  expect(localStorage.getItem('truffleEra')).toBe('web2');
+  expect(screen.getByRole('link', { name: /read about web 2\.0 on wikipedia/i })).toHaveAttribute(
+    'href',
+    'https://en.wikipedia.org/wiki/Web_2.0',
+  );
+  fireEvent.keyDown(gallery, { key: 'ArrowLeft' });
+  expect(page()).toHaveAttribute('data-era', 'portal');
+
+  // Enter settles on the piece in the centre and closes the gallery.
+  fireEvent.keyDown(gallery, { key: 'Enter' });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(page()).toHaveAttribute('data-era', 'portal');
+
+  // Clicking a piece off to the side only brings it to the centre.
+  fireEvent.click(screen.getByRole('button', { name: /choose an era/i }));
+  fireEvent.click(screen.getByRole('button', { name: /^flat design, 2013–2015$/i }));
+  expect(page()).toHaveAttribute('data-era', 'flat');
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+  // Clicking the piece in the centre chooses it and closes the gallery.
+  fireEvent.click(screen.getByRole('button', { name: /^flat design, 2013–2015$/i }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(page()).toHaveAttribute('data-era', 'flat');
+
+  // Escape closes without changing anything.
+  fireEvent.click(screen.getByRole('button', { name: /choose an era/i }));
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(page()).toHaveAttribute('data-era', 'flat');
 });

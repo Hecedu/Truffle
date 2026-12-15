@@ -2,6 +2,7 @@ import {
   buildDomainCandidates,
   buildRequestedArchiveDate,
   findClosestSnapshotForDate,
+  formatSnapshotDateLabel,
   InvalidArchiveDateError,
   searchWaybackForDate,
   WaybackServiceError,
@@ -24,6 +25,12 @@ describe('wayback helpers', () => {
       isoDate: '2000-06-21',
       waybackTimestamp: '20000621120000',
     });
+  });
+
+  test('labels a snapshot with the date it was captured', () => {
+    expect(formatSnapshotDateLabel('20000815093012')).toBe('Aug 15, 2000');
+    expect(formatSnapshotDateLabel('19990102')).toBe('Jan 2, 1999');
+    expect(formatSnapshotDateLabel('not-a-timestamp')).toBeNull();
   });
 
   test('builds bare-domain and www fallback candidates', () => {

@@ -13,7 +13,6 @@ interface DomainSearchInputProps {
   onPick: (domain: string) => void;
   suggestions: CompanySuggestion[];
   isLoading: boolean;
-  isDark: boolean;
   /** Extra class for the wrapper, which is what the surrounding form lays out. */
   className?: string;
 }
@@ -21,7 +20,7 @@ interface DomainSearchInputProps {
 // The company/domain box with its suggestions in a menu that floats under it.
 // The menu sits on top of the page rather than in it, so suggestions arriving,
 // changing or going away never move anything else.
-function DomainSearchInput({ value, onChange, onPick, suggestions, isLoading, isDark, className }: DomainSearchInputProps) {
+function DomainSearchInput({ value, onChange, onPick, suggestions, isLoading, className }: DomainSearchInputProps) {
   const listId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -66,7 +65,7 @@ function DomainSearchInput({ value, onChange, onPick, suggestions, isLoading, is
     <div className={`truffle-suggest ${className || ''}`}>
       <input
         aria-label='Company or domain'
-        className='truffle-suggest__input'
+        className='truffle-input truffle-suggest__input'
         value={value}
         onChange={(event) => {
           setIsOpen(true);
@@ -90,7 +89,6 @@ function DomainSearchInput({ value, onChange, onPick, suggestions, isLoading, is
             className='truffle-suggest__menu'
             role='listbox'
             aria-label='Matching companies'
-            style={{ backgroundColor: isDark ? 'black' : 'white' }}
             // Keep focus in the input so a click lands before the menu closes.
             onMouseDown={(event) => event.preventDefault()}
           >

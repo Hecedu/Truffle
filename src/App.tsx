@@ -2,9 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import "bootstrap/dist/css/bootstrap.min.css"
 import './App.css';
 import DomainSearchInput, { CompanySuggestion } from './DomainSearchInput';
+import { setPetStyle } from './petStyle';
 import {
   DateParts,
   formatArchiveDateLabel,
+  formatSnapshotDateLabel,
   getDaysInMonth,
   InvalidArchiveDateError,
   normalizeDomain,
@@ -14,12 +16,26 @@ import {
   WaybackSearchProgress,
   WaybackServiceError,
 } from './lib/wayback';
+import EraGallery from './EraGallery';
+import { DEFAULT_ERA_ID, EraId, getEraById, isEraId } from './lib/eras';
 
 // three.js is only fetched when the pig is shown, and only where WebGL exists.
 const PigViewer = React.lazy(() => import('./PigViewer'));
 const PigSearchViewer = React.lazy(() => import('./PigSearchViewer'));
 const TruffleViewer = React.lazy(() => import('./TruffleViewer'));
 const canShowPig = typeof window !== 'undefined' && 'WebGLRenderingContext' in window;
+
+const COMPANY_LOOKUP_DELAY_MS = 200;
+const ERA_STORAGE_KEY = 'truffleEra';
+
+function readStoredEra(): EraId {
+  try {
+    const stored = localStorage.getItem(ERA_STORAGE_KEY);
+    return isEraId(stored) ? stored : DEFAULT_ERA_ID;
+  } catch {
+    return DEFAULT_ERA_ID;
+  }
+}
 
 const SEARCH_PROGRESS_STEPS: { step: WaybackSearchProgress['step'], label: string }[] = [
   {
@@ -44,10 +60,25 @@ const SEARCH_PROGRESS_STEPS: { step: WaybackSearchProgress['step'], label: strin
   },
 ]
 
-const COMPANY_LOOKUP_DELAY_MS = 200;
+const FLYING_PIG_ASCII = String.raw`
+     .--.  .--.
+      \  \/  /       ~ home ~
+   ____\____/_
+^..^          \9
+(oo)__________/
+`.slice(1, -1)
+
+const DIGGING_PIG_ASCII = String.raw`
+        _____
+  ^..^       \9
+  (oo)_______/
+ .,;'  WW  WW
+`.slice(1, -1)
 
 function App() {
   const [isThemeDark, setIsThemeDark] = useState(false)
+  const [eraId, setEraId] = useState<EraId>(readStoredEra)
+  const [isEraGalleryOpen, setIsEraGalleryOpen] = useState(false)
   const [isSearching, setIsSearching] = useState(false)
   const [error, setError] = useState('')
   const [companyQuery, setCompanyQuery] = useState('')
@@ -90,6 +121,61 @@ function App() {
   const maxYear = new Date().getFullYear()
   const years = Array.from({ length: maxYear - minYear + 1 }, (_, idx) => String(minYear + idx))
   const hasPreview = Boolean(searchResult && activeSnapshot)
+  // When the Wayback metadata never answered, the snapshot is only a replay URL
+  // aimed at noon on the requested date, so its capture date is not known.
+  const isGuessedSnapshot = Boolean(searchResult?.requestedDate)
+    && activeSnapshot?.timestamp === `${searchResult?.requestedDate?.replace(/-/g, '')}120000`
+  const snapshotDateLabel = activeSnapshot ? formatSnapshotDateLabel(activeSnapshot.timestamp) : null
+  const snapshotDateNote = snapshotDateLabel && !isGuessedSnapshot
+    ? `Closest archived page found: ${snapshotDateLabel}`
+    : `Closest archived page near ${searchResult?.requestedDateLabel || formatArchiveDateLabel(dateParts)}`
+  // The page dresses itself in the era of web design chosen in the era gallery.
+  const era = getEraById(eraId)
+  const isStyledEra = era.id !== 'hypertext' && era.id !== 'geocities'
+  const logo = era.logo === 'image'
+    ? <img
+        className='truffle-logo'
+        src={isThemeDark ? require('./Assets/truffle_logo_light.png') : require('./Assets/truffle_logo.png')}
+        alt='Truffle!'
+      />
+    : <span className='truffle-wordmark'>Truffle!</span>
+  // The 3D pig, its truffle and the loading-screen hunt keep their on-screen size in
+  // every era; what changes is how finely, how smoothly and with what shading they
+  // are drawn. Each scene is keyed by era so it is rebuilt in the new style.
+  // On a dark page a black outline alone would vanish, so it gets a white edge.
+  const petLook = `${era.id}-${era.pet.outline && isThemeDark ? 'dark' : 'light'}`
+  setPetStyle({
+    shading: era.pet.shading,
+    antialias: era.pet.antialias,
+    outline: era.pet.outline
+      ? { width: era.pet.outline, color: '#000', halo: isThemeDark ? { width: 2, color: '#fff' } : undefined }
+      : null,
+  })
+  const petProps = { detail: era.pet.detail, framesPerSecond: era.pet.framesPerSecond }
+  // The clip-art pig GIFs and the spinning logo belong to the homepage and portal
+  // years. Before animated GIFs the pigs are drawn in text; after those years
+  // the GIFs are gone and the logo is the still, modern one.
+  const isTextOnlyEra = era.id === 'hypertext'
+  const isGifEra = era.id === 'geocities' || era.id === 'portal'
+  const flyingPig = isTextOnlyEra
+    ? <pre className='truffle-footer__deco truffle-ascii-pig' role='img' aria-label="A pig flying home, drawn in text characters">{FLYING_PIG_ASCII}</pre>
+    : isGifEra
+      ? <img className='truffle-footer__deco' src={require('./Assets/pigflying.gif')} alt="Pigs flying with the word 'home' attached"/>
+      : <></>
+  const diggingPig = isTextOnlyEra
+    ? <pre className='truffle-loading__image truffle-ascii-pig' role='img' aria-label='Archive search in progress'>{DIGGING_PIG_ASCII}</pre>
+    : isGifEra
+      ? <img className='truffle-loading__image' src={require('./Assets/pig_eating_md_clr.gif')} alt="Archive search in progress"/>
+      : <></>
+  const footerBadge = isGifEra
+    ? <img className='truffle-footer__badge' src={require('./Assets/bllage.gif')} alt="B Llage logo continuously spinning"/>
+    : <img
+        className='truffle-footer__badge truffle-footer__badge--still'
+        // Served as plain files from public/: the build's SVG loader rejects their embedded metadata.
+        // The neo-brutal footer tile stays white in dark mode, so it always takes the light drawing.
+        src={`${process.env.PUBLIC_URL}/bllage-2026-${isThemeDark && era.id !== 'neobrutal' ? 'dark' : 'light'}.svg`}
+        alt='B-Llage logo'
+      />
   const visibleProgressStep = searchProgressState.step === 'availability-hit' || searchProgressState.step === 'best-effort'
     ? 'complete'
     : searchProgressState.step === 'cdx-hit'
@@ -163,6 +249,33 @@ function App() {
       setError('An unexpected error occurred. Please try again.')
     }
   }
+  const chooseEra = (id: EraId) => {
+    setEraId(id);
+    try {
+      localStorage.setItem(ERA_STORAGE_KEY, id);
+    } catch {
+      // The choice still applies for this visit.
+    }
+  }
+  const sunIcon = (
+      <svg className='truffle-icon' viewBox='0 0 24 24' width='1em' height='1em' aria-hidden='true' focusable='false'>
+        <circle cx='12' cy='12' r='4.6' fill='currentColor' />
+        <path d='M12.00 4.40 L12.00 1.40 M17.37 6.63 L19.50 4.50 M19.60 12.00 L22.60 12.00 M17.37 17.37 L19.50 19.50 M12.00 19.60 L12.00 22.60 M6.63 17.37 L4.50 19.50 M4.40 12.00 L1.40 12.00 M6.63 6.63 L4.50 4.50' fill='none' stroke='currentColor' strokeWidth='2.4' strokeLinecap='round' />
+      </svg>
+  )
+  const eraSettingsButton = (className: string) => (
+    <button
+      type='button'
+      className={className}
+      onClick={() => setIsEraGalleryOpen(true)}
+      aria-label='Choose an era'
+      title='Choose an era'
+    >
+      <svg className='truffle-icon' viewBox='0 0 24 24' width='1em' height='1em' fill='currentColor' fillRule='evenodd' aria-hidden='true' focusable='false'>
+        <path d='M10.09 4.03 L10.54 1.10 L13.46 1.10 L13.91 4.03 L16.28 5.01 L18.67 3.26 L20.74 5.33 L18.99 7.72 L19.97 10.09 L22.90 10.54 L22.90 13.46 L19.97 13.91 L18.99 16.28 L20.74 18.67 L18.67 20.74 L16.28 18.99 L13.91 19.97 L13.46 22.90 L10.54 22.90 L10.09 19.97 L7.72 18.99 L5.33 20.74 L3.26 18.67 L5.01 16.28 L4.03 13.91 L1.10 13.46 L1.10 10.54 L4.03 10.09 L5.01 7.72 L3.26 5.33 L5.33 3.26 L7.72 5.01 Z M8.40 12.00 a3.6 3.6 0 1 0 7.20 0 a3.6 3.6 0 1 0 -7.20 0 Z' />
+      </svg>
+    </button>
+  )
   const onDarkThemeButton = () => {
     //save the theme in local storage
     localStorage.setItem('isThemeDark', JSON.stringify(!isThemeDark));
@@ -245,25 +358,28 @@ function App() {
 
 
   return (
+    <>
     <div
-      className={`App ${isThemeDark ? 'text-light' : 'text-dark'} ${hasPreview ? 'App--preview' : 'App--landing'}`}
-      style={{
-        fontSmooth: "never",
-        fontFamily: "Times New Roman",
-        backgroundColor: `${isThemeDark ? 'black' : 'white'}`
-      }}>
+      className={[
+        'App',
+        `App--era-${era.id}`,
+        isStyledEra ? 'App--styled' : 'App--native',
+        isThemeDark ? 'App--dark' : 'App--light',
+        hasPreview ? 'App--preview' : 'App--landing',
+      ].join(' ')}
+      data-era={era.id}>
       {
         isSearching ?
-          <div className='container text-center vh-100 p-4 d-flex align-items-center justify-content-center'>
+          <div className='truffle-loading-screen'>
             <div className='truffle-loading' role='status' aria-live='polite'>
               {
                 // The 3D pig hunts for truffles while the search runs; the old GIF
                 // stands in while it loads and wherever WebGL is missing.
                 canShowPig ?
-                  <React.Suspense fallback={<img className='truffle-loading__image' src={require('./Assets/pig_eating_md_clr.gif')} alt="Archive search in progress"/>}>
-                    <PigSearchViewer label='Archive search in progress' />
+                  <React.Suspense fallback={diggingPig}>
+                    <PigSearchViewer key={petLook} {...petProps} label='Archive search in progress' />
                   </React.Suspense> :
-                  <img className='truffle-loading__image' src={require('./Assets/pig_eating_md_clr.gif')} alt="Archive search in progress"/>
+                  diggingPig
               }
               <p className='truffle-loading__eyebrow'>Searching {searchingDomain || 'the archive'}</p>
               <h5 className='truffle-loading__title'>{searchStep.label}</h5>
@@ -308,21 +424,17 @@ function App() {
                           aria-label='Close preview'
                           title='Close preview'
                         >
-                          {
-                            isThemeDark ?
-                              <img className='truffle-topbar__logo' src={require('./Assets/truffle_logo_light.png')} alt="truffle logo"/> :
-                              <img className='truffle-topbar__logo' src={require('./Assets/truffle_logo.png')} alt="truffle logo"/>
-                          }
+                          {logo}
                         </button>
                         <div className='truffle-topbar__brand-copy'>
                           <p className='m-0'><strong>Previewing {searchResult.searchedDomain || selectedDomain || companyQuery}</strong></p>
-                          <p className='m-0'><small>Closest archived homepage near {searchResult.requestedDateLabel || formatArchiveDateLabel(dateParts)}. Open the full page if the embed is cramped or broken.</small></p>
+                          <p className='m-0'><small>{snapshotDateNote}</small></p>
                         </div>
                       </div>
 
                       <div className='truffle-topbar__actions'>
                         <a
-                          className='btn btn-sm btn-outline-secondary'
+                          className='truffle-btn truffle-btn--small'
                           href={activeSnapshot.replayUrl}
                           target='_blank'
                           rel='noreferrer'
@@ -331,16 +443,23 @@ function App() {
                         </a>
                         <button
                           type='button'
-                          className='btn btn-sm btn-outline-secondary'
+                          className='truffle-btn truffle-btn--small'
                           onClick={() => setIsTopNavHidden(true)}
                           aria-label='Hide top navigation'
                           title='Hide top navigation'
                         >
                           ↑
                         </button>
-                        <button type='button' className='btn btn-sm btn-outline-secondary' onClick={()=>{onDarkThemeButton()}}>
-                          ☼
+                        <button
+                          type='button'
+                          className='truffle-btn truffle-btn--small'
+                          onClick={onDarkThemeButton}
+                          aria-label='Switch between light and dark'
+                          title='Switch between light and dark'
+                        >
+                          {sunIcon}
                         </button>
+                        {eraSettingsButton('truffle-btn truffle-btn--small')}
                       </div>
                     </div>
 
@@ -353,22 +472,21 @@ function App() {
                           onPick={onSuggestionClick}
                           suggestions={suggestions}
                           isLoading={isLoadingCompanies}
-                          isDark={isThemeDark}
                         />
-                        <button type='submit'>Dig!</button>
+                        <button type='submit' className='truffle-btn truffle-btn--primary'>Dig!</button>
                       </form>
                       <div className='truffle-topbar__dates'>
-                        <select value={dateParts.month} onChange={dateChangeHandler('month')} aria-label='Select month'>
+                        <select className='truffle-select' value={dateParts.month} onChange={dateChangeHandler('month')} aria-label='Select month'>
                           {months.map((month) => (
                             <option key={month.value} value={month.value}>{month.label}</option>
                           ))}
                         </select>
-                        <select value={dateParts.day} onChange={dateChangeHandler('day')} aria-label='Select day'>
+                        <select className='truffle-select' value={dateParts.day} onChange={dateChangeHandler('day')} aria-label='Select day'>
                           {days.map((day) => (
                             <option key={day} value={day}>{day}</option>
                           ))}
                         </select>
-                        <select value={dateParts.year} onChange={dateChangeHandler('year')} aria-label='Select year'>
+                        <select className='truffle-select' value={dateParts.year} onChange={dateChangeHandler('year')} aria-label='Select year'>
                           {years.map((year) => (
                             <option key={year} value={year}>{year}</option>
                           ))}
@@ -414,78 +532,98 @@ function App() {
                 </div>
               </section>
             </div> :
-            <div className='container p-4 d-flex flex-column align-items-center justify-content-center vh-100'>
+            <main className='truffle-landing'>
               {
                 canShowPig ?
                   <React.Suspense fallback={null}>
-                    <TruffleViewer />
+                    <TruffleViewer key={petLook} {...petProps} />
                   </React.Suspense> : <></>
               }
-              <div className='w-100 truffle-shell'>
-                <div className='text-center'>
-                  {
-                    isThemeDark ? <img src={require('./Assets/truffle_logo_light.png')} alt="truffle logo"/> : <img src={require('./Assets/truffle_logo.png')} alt="truffle logo"/>
-                  }
-                  <p>Dig the past of your favorite websites...</p>
-                  <form onSubmit={getWebsite}>
-                    <DomainSearchInput
-                      className='truffle-suggest--landing'
-                      value={companyQuery}
-                      onChange={companyChangeHandler}
-                      onPick={onSuggestionClick}
-                      suggestions={suggestions}
-                      isLoading={isLoadingCompanies}
-                      isDark={isThemeDark}
-                    />
-                    <button type='submit' className='mx-2'>Dig!</button>
-                  </form>
-                  <div className='d-flex justify-content-center gap-2 my-2'>
-                    <select value={dateParts.month} onChange={dateChangeHandler('month')} aria-label='Select month'>
-                      {months.map((month) => (
-                        <option key={month.value} value={month.value}>{month.label}</option>
-                      ))}
-                    </select>
-                    <select value={dateParts.day} onChange={dateChangeHandler('day')} aria-label='Select day'>
-                      {days.map((day) => (
-                        <option key={day} value={day}>{day}</option>
-                      ))}
-                    </select>
-                    <select value={dateParts.year} onChange={dateChangeHandler('year')} aria-label='Select year'>
-                      {years.map((year) => (
-                        <option key={year} value={year}>{year}</option>
-                      ))}
-                    </select>
+              <div className='truffle-shell'>
+                <div className='truffle-hero'>
+                  <div className='truffle-hero__head'>
+                    <h1 className='truffle-hero__logo'>
+                      {logo}
+                      {era.id === 'web2' ? <span className='truffle-badge'>Beta</span> : <></>}
+                    </h1>
+                    <p className='truffle-tagline'>Dig the past of your favorite websites...</p>
                   </div>
-                  <p><small style={{color: "green"}}>Note: Pick a company to auto-fill its domain, or type a full domain and we&apos;ll fetch the closest archived homepage near your date.</small></p>
-                  <button type='button' onClick={()=>{onDarkThemeButton()}}>☼</button>
-                  {
-                    error ? <p style={{ color: 'red' }}>{error}</p> : <></>
-                  }
+                  <div className='truffle-panel'>
+                    <h2 className='truffle-panel__title'>Search the archive</h2>
+                    <form className='truffle-search' onSubmit={getWebsite}>
+                      <DomainSearchInput
+                        className='truffle-suggest--landing'
+                        value={companyQuery}
+                        onChange={companyChangeHandler}
+                        onPick={onSuggestionClick}
+                        suggestions={suggestions}
+                        isLoading={isLoadingCompanies}
+                      />
+                      <button type='submit' className='truffle-btn truffle-btn--primary'>Dig!</button>
+                    </form>
+                    <div className='truffle-dates'>
+                      <select className='truffle-select' value={dateParts.month} onChange={dateChangeHandler('month')} aria-label='Select month'>
+                        {months.map((month) => (
+                          <option key={month.value} value={month.value}>{month.label}</option>
+                        ))}
+                      </select>
+                      <select className='truffle-select' value={dateParts.day} onChange={dateChangeHandler('day')} aria-label='Select day'>
+                        {days.map((day) => (
+                          <option key={day} value={day}>{day}</option>
+                        ))}
+                      </select>
+                      <select className='truffle-select' value={dateParts.year} onChange={dateChangeHandler('year')} aria-label='Select year'>
+                        {years.map((year) => (
+                          <option key={year} value={year}>{year}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <p className='truffle-note'><small>Note: Pick a company to auto-fill its domain, or type a full domain and we&apos;ll fetch the closest archived homepage near your date.</small></p>
+                    {
+                      error ? <p className='truffle-error'>{error}</p> : <></>
+                    }
+                  </div>
+                  <div className='truffle-tools'>
+                    <button
+                      type='button'
+                      className='truffle-btn truffle-theme-toggle'
+                      onClick={onDarkThemeButton}
+                      aria-label='Switch between light and dark'
+                      title='Switch between light and dark'
+                    >
+                      {sunIcon}
+                    </button>
+                    {eraSettingsButton('truffle-btn truffle-era-settings')}
+                  </div>
                 </div>
                 {
                   canShowPig ?
                     <div className='truffle-pig-perch'>
                       <React.Suspense fallback={null}>
-                        <PigViewer />
+                        <PigViewer key={petLook} {...petProps} />
                       </React.Suspense>
                     </div> : <></>
                 }
-                <hr className={canShowPig ? 'truffle-pig-ground' : undefined}></hr>
-                <div className='d-flex'>
-                  <div>
-                    <img className='img-fluid' src={require('./Assets/bllage.gif')} alt="B Llage logo continuously spinning"/>
+                <hr className={canShowPig ? 'truffle-rule truffle-pig-ground' : 'truffle-rule'}></hr>
+                <footer className='truffle-footer'>
+                  {footerBadge}
+                  <div className='truffle-footer__copy'>
+                    <p className='truffle-footer__line'>©2026 B-Llage Digital Media</p>
+                    <p className='truffle-footer__line'><small>This project is possible thanks to the <a href='https://archive.org/web/'>Wayback Machine</a> and the <a href='https://archive.org/'>Internet Archive</a>.</small></p>
+                    <p className='truffle-footer__line'><small>See more projects by me: <a href='https://hectormagana.art'>Héctor Magaña</a></small></p>
                   </div>
-                  <div className='text-start'>
-                    <p className='mt-2 mb-0'>©2026 B-Llage Digital Media</p>
-                    <p className='m-0'><small>This project is possible thanks to the <a href='https://archive.org/web/'>Wayback Machine</a> and the <a href='https://archive.org/'>Internet Archive</a>.</small></p>
-                    <p><small>See more projects by me: <a href='https://hectormagana.art'>Héctor Magaña</a></small></p>
-                  </div>
-                  <img src={require('./Assets/pigflying.gif')} alt="Pigs flying with the word 'home' attached"/>
-                </div>
+                  {flyingPig}
+                </footer>
               </div>
-            </div>
+            </main>
       }
     </div>
+    {
+      // Outside .App on purpose: the gallery looks the same whichever era is on.
+      isEraGalleryOpen ?
+        <EraGallery selectedId={era.id} onSelect={chooseEra} onClose={() => setIsEraGalleryOpen(false)} /> : <></>
+    }
+    </>
   );
 }
 

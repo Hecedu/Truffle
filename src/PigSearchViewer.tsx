@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { disposeScene, loadProp, runStepped } from './pet3d';
+import { createPetPainter, disposeScene, loadProp, runStepped } from './pet3d';
+import { petStyle, withDetail } from './petStyle';
 
 const pigUrl: string = require('./Assets/pig.glb');
 const truffleUrl: string = require('./Assets/truffle.glb');
@@ -17,6 +18,9 @@ export interface PigSearchViewerProps {
   renderHeight?: number;
   /** Each rendered pixel is drawn this many CSS pixels wide, with hard edges. */
   pixelScale?: number;
+  /** Draws the scene this many times finer without changing its on-screen size
+   *  (renderWidth/Height are multiplied by it, pixelScale divided). 1 = chunky. */
+  detail?: number;
   /** Frames drawn per second; low values look like a 90s animated GIF. 0 = smooth. */
   framesPerSecond?: number;
   /** Chance (0-1) that a dig turns up a truffle. It never fails twice in a row. */
@@ -29,6 +33,7 @@ export const PIG_SEARCH_VIEWER_DEFAULTS: Required<PigSearchViewerProps> = {
   renderWidth: 120,
   renderHeight: 64,
   pixelScale: 2,
+  detail: 1,
   framesPerSecond: 10,
   findChance: 0.75,
   label: 'A pig digging for truffles while the archive search runs',
@@ -45,9 +50,9 @@ const DIRT_COUNT = 5;
 type Phase = 'trot' | 'sniff' | 'dig' | 'reveal' | 'eat' | 'cheer' | 'sulk' | 'pause';
 
 function PigSearchViewer(props: PigSearchViewerProps) {
-  const { renderWidth, renderHeight, pixelScale, framesPerSecond, findChance, label } = {
+  const { renderWidth, renderHeight, pixelScale, framesPerSecond, findChance, label } = withDetail({
     ...PIG_SEARCH_VIEWER_DEFAULTS, ...props,
-  };
+  });
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -57,13 +62,14 @@ function PigSearchViewer(props: PigSearchViewerProps) {
     }
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: petStyle.antialias, alpha: true });
     } catch {
       canvas.style.display = 'none';
       return undefined;
     }
     renderer.setPixelRatio(1);
     renderer.setSize(renderWidth, renderHeight, false);
+    const painter = createPetPainter(renderer, renderWidth, renderHeight, pixelScale);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(20, renderWidth / renderHeight, 0.1, 60);
@@ -265,7 +271,7 @@ function PigSearchViewer(props: PigSearchViewerProps) {
       }
       pig.position.x = pigX;
       pig.rotation.y = yaw;
-      renderer.render(scene, camera);
+      painter.paint(scene, camera);
     };
 
     loadProp(pigUrl).then((gltf) => {
@@ -307,9 +313,10 @@ function PigSearchViewer(props: PigSearchViewerProps) {
       stop();
       mixer?.stopAllAction();
       disposeScene(scene);
+      painter.dispose();
       renderer.dispose();
     };
-  }, [renderWidth, renderHeight, framesPerSecond, findChance]);
+  }, [renderWidth, renderHeight, pixelScale, framesPerSecond, findChance]);
 
   return (
     <canvas

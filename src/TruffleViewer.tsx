@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+import { createPetPainter, makePetMaterial } from './pet3d';
+import { petStyle, withDetail } from './petStyle';
 import { petWorld, PetEvent } from './petWorld';
 
 const truffleUrl: string = require('./Assets/truffle.glb');
@@ -11,6 +13,9 @@ export interface TruffleViewerProps {
   renderHeight?: number;
   /** Each rendered pixel is drawn this many CSS pixels wide, with hard edges. */
   pixelScale?: number;
+  /** Draws the scene this many times finer without changing its on-screen size
+   *  (renderWidth/Height are multiplied by it, pixelScale divided). 1 = chunky. */
+  detail?: number;
   /** Frames drawn per second; low values look like a 90s animated GIF. 0 = smooth. */
   framesPerSecond?: number;
   /** Seconds the truffle takes to pop into place when it spawns. */
@@ -31,6 +36,7 @@ export const TRUFFLE_VIEWER_DEFAULTS: Required<TruffleViewerProps> = {
   renderWidth: 36,
   renderHeight: 34,
   pixelScale: 2,
+  detail: 1,
   framesPerSecond: 10,
   spawnSeconds: 0.7,
   spinSpeed: 0.12,
@@ -50,7 +56,7 @@ function popScale(t: number) {
 }
 
 function TruffleViewer(props: TruffleViewerProps) {
-  const settings = { ...TRUFFLE_VIEWER_DEFAULTS, ...props };
+  const settings = withDetail({ ...TRUFFLE_VIEWER_DEFAULTS, ...props });
   const { renderWidth, renderHeight, pixelScale, framesPerSecond } = settings;
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -64,13 +70,14 @@ function TruffleViewer(props: TruffleViewerProps) {
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: petStyle.antialias, alpha: true });
     } catch {
       canvas.style.display = 'none';
       return undefined;
     }
     renderer.setPixelRatio(1);
     renderer.setSize(renderWidth, renderHeight, false);
+    const painter = createPetPainter(renderer, renderWidth, renderHeight, pixelScale);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(24, renderWidth / renderHeight, 0.1, 50);
@@ -247,19 +254,14 @@ function TruffleViewer(props: TruffleViewerProps) {
       if (disposed) {
         return;
       }
-      // Phong instead of glTF's PBR, for the hard glossy highlight of 90s CG.
+      // The current pet style instead of glTF's PBR (by default, glossy 90s CG).
       gltf.scene.traverse((node) => {
         const mesh = node as THREE.Mesh;
         if (!mesh.isMesh) {
           return;
         }
         const source = mesh.material as THREE.MeshStandardMaterial;
-        mesh.material = new THREE.MeshPhongMaterial({
-          map: source.map,
-          shininess: 60,
-          specular: 0x999999,
-          flatShading: true,
-        });
+        mesh.material = makePetMaterial(source.map, { shininess: 60, specular: 0x999999, flatShading: true });
         source.dispose();
       });
       truffle.add(gltf.scene);
@@ -287,7 +289,7 @@ function TruffleViewer(props: TruffleViewerProps) {
       if (loaded) {
         step(delta);
       }
-      renderer.render(scene, camera);
+      painter.paint(scene, camera);
     };
     tick();
 
@@ -309,6 +311,7 @@ function TruffleViewer(props: TruffleViewerProps) {
           material.dispose();
         }
       });
+      painter.dispose();
       renderer.dispose();
     };
   }, [renderWidth, renderHeight, pixelScale, framesPerSecond]);

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+import { createPetPainter, makePetMaterial, PetPainter } from './pet3d';
+import { petStyle, withDetail } from './petStyle';
 import { petWorld, PetEvent } from './petWorld';
 
 const pigUrl: string = require('./Assets/pig.glb');
@@ -15,6 +17,9 @@ export interface PigViewerProps {
   /** Each rendered pixel is drawn this many CSS pixels wide, with hard edges.
    *  On-screen size is renderWidth x renderHeight times this. Use whole numbers. */
   pixelScale?: number;
+  /** Draws the scene this many times finer without changing its on-screen size
+   *  (renderWidth/Height are multiplied by it, pixelScale divided). 1 = chunky. */
+  detail?: number;
   /** Frames drawn per second. Low values (8-12) look like a 90s animated GIF;
    *  0 draws every display frame (smooth). */
   framesPerSecond?: number;
@@ -40,6 +45,7 @@ export const PIG_VIEWER_DEFAULTS: Required<PigViewerProps> = {
   renderWidth: 56,
   renderHeight: 50,
   pixelScale: 2,
+  detail: 1,
   framesPerSecond: 10,
   walkSpeed: 26,
   minWalkDistance: 30,
@@ -91,8 +97,11 @@ const FLOATERS_RENDER_HEIGHT = 40;
 const between = (min: number, max: number) => min + Math.random() * (max - min);
 
 function PigViewer(props: PigViewerProps) {
-  const settings = { ...PIG_VIEWER_DEFAULTS, ...props };
+  const settings = withDetail({ ...PIG_VIEWER_DEFAULTS, ...props });
   const { renderWidth, renderHeight, pixelScale, framesPerSecond } = settings;
+  // The hearts and Zs are drawn as finely as the pig.
+  const floatersWidth = Math.round(FLOATERS_RENDER_WIDTH * settings.detail);
+  const floatersHeight = Math.round(FLOATERS_RENDER_HEIGHT * settings.detail);
   const settingsRef = useRef(settings);
   settingsRef.current = settings; // behaviour settings are read live, without restarting the scene
   const trackRef = useRef<HTMLDivElement>(null);
@@ -111,13 +120,14 @@ function PigViewer(props: PigViewerProps) {
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: petStyle.antialias, alpha: true });
     } catch {
       canvas.style.display = 'none';
       return undefined;
     }
     renderer.setPixelRatio(1);
     renderer.setSize(renderWidth, renderHeight, false);
+    const painter = createPetPainter(renderer, renderWidth, renderHeight, pixelScale);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(24, renderWidth / renderHeight, 0.1, 50);
@@ -134,7 +144,7 @@ function PigViewer(props: PigViewerProps) {
 
     // --- floaters (hearts, Zs) --------------------------------------------
     const heartsScene = new THREE.Scene();
-    const heartsCamera = new THREE.PerspectiveCamera(30, FLOATERS_RENDER_WIDTH / FLOATERS_RENDER_HEIGHT, 0.1, 50);
+    const heartsCamera = new THREE.PerspectiveCamera(30, floatersWidth / floatersHeight, 0.1, 50);
     heartsCamera.position.set(0, 0, 6);
     heartsScene.add(new THREE.AmbientLight(0xffffff, 0.75));
     const heartsLight = new THREE.DirectionalLight(0xffffff, 1.0);
@@ -142,6 +152,7 @@ function PigViewer(props: PigViewerProps) {
     heartsScene.add(heartsLight);
     const floaters: Record<FloaterKind, THREE.Group[]> = { heart: [], z: [] };
     let heartsRenderer: THREE.WebGLRenderer | undefined;
+    let heartsPainter: PetPainter | undefined;
     let floaterKind: FloaterKind = 'heart';
     let floaterTime = -1; // seconds since the props were released; negative = none showing
 
@@ -150,9 +161,10 @@ function PigViewer(props: PigViewerProps) {
       floaterTime = 0;
     };
     try {
-      heartsRenderer = new THREE.WebGLRenderer({ canvas: heartsCanvas, antialias: false, alpha: true });
+      heartsRenderer = new THREE.WebGLRenderer({ canvas: heartsCanvas, antialias: petStyle.antialias, alpha: true });
       heartsRenderer.setPixelRatio(1);
-      heartsRenderer.setSize(FLOATERS_RENDER_WIDTH, FLOATERS_RENDER_HEIGHT, false);
+      heartsRenderer.setSize(floatersWidth, floatersHeight, false);
+      heartsPainter = createPetPainter(heartsRenderer, floatersWidth, floatersHeight, pixelScale);
     } catch {
       heartsRenderer = undefined; // no hearts, but the pig still works
     }
@@ -166,10 +178,10 @@ function PigViewer(props: PigViewerProps) {
           floaters[kind].forEach((prop) => { prop.visible = false; });
         }
       });
-      if (!showing || !heartsRenderer) {
+      if (!showing || !heartsPainter) {
         return;
       }
-      heartsCanvas.style.left = `${left + canvasWidth / 2 - (FLOATERS_RENDER_WIDTH * pixelScale) / 2}px`;
+      heartsCanvas.style.left = `${left + canvasWidth / 2 - (floatersWidth * pixelScale) / 2}px`;
       const { stagger, life, count } = FLOATERS[floaterKind];
       props.forEach((prop, index) => {
         const t = (floaterTime - index * stagger) / life; // 0..1 over its life
@@ -193,7 +205,7 @@ function PigViewer(props: PigViewerProps) {
           prop.rotation.set(0, 0.4 * Math.sin(t * 5 + index), 0.12);
         }
       });
-      heartsRenderer.render(heartsScene, heartsCamera);
+      heartsPainter.paint(heartsScene, heartsCamera);
     };
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -435,26 +447,22 @@ function PigViewer(props: PigViewerProps) {
       drawFloaters(left);
       bubble.style.left = `${left + canvasWidth / 2}px`;
       turntable.rotation.y = yaw;
-      renderer.render(scene, camera);
+      painter.paint(scene, camera);
     };
 
     new GLTFLoader().load(pigUrl, (gltf) => {
       if (disposed) {
         return;
       }
-      // glTF only carries PBR materials; swap in Phong for the hard, glossy
-      // highlight of 90s CG while keeping the pig's palette texture.
+      // glTF only carries PBR materials; swap in one in the current pet style
+      // (by default the hard, glossy highlight of 90s CG), keeping the palette texture.
       gltf.scene.traverse((node) => {
         const mesh = node as THREE.SkinnedMesh;
         if (!mesh.isMesh) {
           return;
         }
         const source = mesh.material as THREE.MeshStandardMaterial;
-        mesh.material = new THREE.MeshPhongMaterial({
-          map: source.map,
-          shininess: 70,
-          specular: 0xffffff,
-        });
+        mesh.material = makePetMaterial(source.map);
         mesh.frustumCulled = false;
         source.dispose();
       });
@@ -494,12 +502,7 @@ function PigViewer(props: PigViewerProps) {
             return;
           }
           const source = mesh.material as THREE.MeshStandardMaterial;
-          mesh.material = new THREE.MeshPhongMaterial({
-            map: source.map,
-            shininess,
-            specular: 0xffffff,
-            flatShading: true,
-          });
+          mesh.material = makePetMaterial(source.map, { shininess, flatShading: true });
           source.dispose();
         });
         for (let index = 0; index < count; index += 1) {
@@ -578,10 +581,12 @@ function PigViewer(props: PigViewerProps) {
           material.dispose();
         }
       });
+      heartsPainter?.dispose();
       heartsRenderer?.dispose();
+      painter.dispose();
       renderer.dispose();
     };
-  }, [renderWidth, renderHeight, pixelScale, framesPerSecond]);
+  }, [renderWidth, renderHeight, pixelScale, framesPerSecond, floatersWidth, floatersHeight]);
 
   return (
     <div ref={trackRef} className='truffle-pig-track' style={{ height: renderHeight * pixelScale }}>
@@ -594,11 +599,11 @@ function PigViewer(props: PigViewerProps) {
       <canvas
         ref={heartsRef}
         className='truffle-pig-hearts'
-        width={FLOATERS_RENDER_WIDTH}
-        height={FLOATERS_RENDER_HEIGHT}
+        width={floatersWidth}
+        height={floatersHeight}
         style={{
-          width: FLOATERS_RENDER_WIDTH * pixelScale,
-          height: FLOATERS_RENDER_HEIGHT * pixelScale,
+          width: floatersWidth * pixelScale,
+          height: floatersHeight * pixelScale,
           bottom: renderHeight * pixelScale * 0.6,
           display: 'none',
         }}

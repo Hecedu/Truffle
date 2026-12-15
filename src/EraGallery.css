@@ -1,0 +1,722 @@
+/*
+  The era gallery: the one part of Truffle that never changes era.
+  A dark gallery room with a carousel of framed pieces. The piece in the
+  centre stands under the spotlight; the others turn away to either side.
+  Nothing here depends on .App, so it looks the same over every era.
+*/
+
+.era-gallery__backdrop {
+  --room: #1d222b;
+  --room-deep: #12151b;
+  --room-text: #f1efe9;
+  --label: #f7f6f2;
+  --ink: #17181a;
+  --dot: #d3372c;
+  --glow: 255, 240, 205;
+  /* How far apart the pieces stand. */
+  --step: 150px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(6, 8, 11, 0.78);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  font-family: 'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.era-gallery {
+  width: min(100%, 1040px);
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 2.25rem 2.5rem 2rem;
+  background: linear-gradient(var(--room) 0%, var(--room) 52%, var(--room-deep) 100%);
+  color: var(--room-text);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.65);
+}
+
+.era-gallery:focus {
+  outline: none;
+}
+
+.era-gallery__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.era-gallery__title {
+  margin: 0;
+  font-family: Baskerville, 'Baskerville Old Face', 'Libre Baskerville', 'Palatino Linotype', Georgia, serif;
+  font-size: 2.6rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.era-gallery__close {
+  flex: 0 0 auto;
+  appearance: none;
+  padding: 0.35rem 0;
+  background: none;
+  color: var(--room-text);
+  border: 0;
+  border-bottom: 1px solid rgba(241, 239, 233, 0.5);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.era-gallery__close:hover {
+  border-bottom-color: var(--room-text);
+}
+
+/* ---------- The carousel ---------- */
+
+.era-carousel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 -2.5rem;
+  padding: 0 1rem;
+}
+
+/* The spotlight on the centre piece, and its pool of light on the floor. */
+.era-carousel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 30% 46% at 50% 44%, rgba(var(--glow), 0.3), transparent),
+    radial-gradient(ellipse 26% 7% at 50% 89%, rgba(var(--glow), 0.2), transparent);
+  pointer-events: none;
+}
+
+.era-carousel__stage {
+  position: relative;
+  flex: 1 1 auto;
+  height: 330px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  perspective: 1100px;
+  perspective-origin: 50% 42%;
+  /* Pieces slip into the dark at either end. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+
+.era-piece {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  z-index: calc(20 - var(--distance));
+  /* Side pieces step outwards, drop back and turn to face the centre. */
+  transform:
+    translate(-50%, -50%)
+    translateX(calc(var(--offset) * var(--step) + var(--side) * var(--step) * 0.55))
+    translateZ(calc(var(--distance) * -70px - (1 - 1 / (1 + var(--distance))) * 240px))
+    rotateY(calc(var(--side) * -50deg));
+  /* The further from the spotlight, the darker. */
+  filter: brightness(calc(1 - var(--distance) * 0.2 - min(var(--distance), 1) * 0.18));
+  transition: transform 520ms cubic-bezier(0.22, 0.8, 0.26, 1), filter 520ms ease;
+}
+
+.era-piece:hover {
+  filter: brightness(calc(1.12 - var(--distance) * 0.2 - min(var(--distance), 1) * 0.18));
+}
+
+.era-piece--centre,
+.era-piece--centre:hover {
+  filter: none;
+}
+
+/* A thin black frame with a white mount. */
+.era-piece__frame {
+  display: block;
+  appearance: none;
+  margin: 0;
+  padding: 14px;
+  background: #fdfdfb;
+  border: 6px solid #0c0d0f;
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.2),
+    0 26px 34px -12px rgba(0, 0, 0, 0.8);
+  font: inherit;
+  cursor: pointer;
+  /* The piece standing on a polished floor. */
+  -webkit-box-reflect: below 10px linear-gradient(transparent 68%, rgba(255, 255, 255, 0.16));
+}
+
+.era-piece__frame .era-specimen {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.era-carousel__turn {
+  position: relative;
+  z-index: 30;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  appearance: none;
+  width: 2.9rem;
+  height: 2.9rem;
+  padding: 0;
+  background: rgba(18, 21, 27, 0.7);
+  color: var(--room-text);
+  border: 1px solid rgba(241, 239, 233, 0.45);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.era-carousel__turn:hover:not(:disabled) {
+  background: var(--room-text);
+  color: var(--ink);
+}
+
+.era-carousel__turn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* ---------- The wall label for the centre piece ---------- */
+
+.era-label {
+  position: relative;
+  display: grid;
+  width: min(100%, 25rem);
+  margin: 0 auto;
+  padding: 0.85rem 1.1rem 0.95rem;
+  background: var(--label);
+  color: var(--ink);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.4), 0 8px 14px -6px rgba(0, 0, 0, 0.6);
+}
+
+/* The red dot a gallery sticks on a label: this is the piece on display. */
+.era-label::after {
+  content: '';
+  position: absolute;
+  top: 0.95rem;
+  right: 0.95rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+/* All the labels share one grid cell; the cell is as tall as the longest. */
+.era-label__text {
+  grid-area: 1 / 1;
+}
+
+.era-label__name {
+  margin: 0;
+  padding-right: 1.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.era-label__years {
+  margin: 0.05rem 0 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  color: #63645f;
+}
+
+.era-label__summary {
+  margin: 0.5rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.era-label__link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(23, 24, 26, 0.4);
+  text-underline-offset: 3px;
+}
+
+.era-label__link:hover {
+  text-decoration-color: var(--ink);
+}
+
+/* ---------- The timeline ---------- */
+
+.era-timeline {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  max-width: 44rem;
+  margin: 1.9rem auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The line the years hang from. */
+.era-timeline::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 1.2rem;
+  right: 1.2rem;
+  border-top: 1px solid rgba(241, 239, 233, 0.3);
+}
+
+.era-timeline__year {
+  position: relative;
+  appearance: none;
+  padding: 1.1rem 0.3rem 0.2rem;
+  background: none;
+  color: rgba(241, 239, 233, 0.6);
+  border: 0;
+  font: inherit;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.era-timeline__year::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: var(--room);
+  border: 1px solid rgba(241, 239, 233, 0.6);
+  box-sizing: border-box;
+}
+
+.era-timeline__year:hover {
+  color: var(--room-text);
+}
+
+.era-timeline__year[aria-pressed='true'] {
+  color: var(--room-text);
+  font-weight: 600;
+}
+
+.era-timeline__year[aria-pressed='true']::before {
+  background: var(--dot);
+  border-color: var(--dot);
+}
+
+.era-gallery__hint {
+  margin: 1.1rem 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+  color: rgba(241, 239, 233, 0.5);
+}
+
+.era-gallery__close:focus-visible,
+.era-carousel__turn:focus-visible,
+.era-piece__frame:focus-visible,
+.era-timeline__year:focus-visible,
+.era-label__link:focus-visible {
+  outline: 2px solid #ffd98a;
+  outline-offset: 3px;
+}
+
+/* ---------- Specimens: a thumbnail of each era, drawn in CSS ---------- */
+
+.era-specimen {
+  width: 252px;
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+  color: #000;
+  font-size: 12px;
+  line-height: 1;
+  user-select: none;
+}
+
+.era-specimen__logo {
+  font-size: 26px;
+}
+
+.era-specimen__row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.era-specimen__field {
+  width: 96px;
+  height: 20px;
+  background: #fff;
+}
+
+.era-specimen__button {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+}
+
+.era-specimen--hypertext {
+  align-items: flex-start;
+  padding-left: 14px;
+  background: #c0c0c0;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.era-specimen--hypertext .era-specimen__logo {
+  font-weight: bold;
+}
+
+.era-specimen--hypertext .era-specimen__field {
+  border: 2px inset #eee;
+}
+
+.era-specimen--hypertext .era-specimen__button {
+  background: #c0c0c0;
+  border: 2px outset #eee;
+}
+
+.era-specimen--geocities {
+  background: #fff;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.era-specimen--geocities .era-specimen__logo {
+  font-size: 34px;
+  color: #444;
+  text-shadow: 2px 2px 0 #aaa;
+}
+
+.era-specimen--geocities .era-specimen__field {
+  border: 2px inset #ddd;
+}
+
+.era-specimen--geocities .era-specimen__button {
+  background: #e6e6e6;
+  border: 2px outset #f4f4f4;
+}
+
+.era-specimen--portal {
+  justify-content: flex-start;
+  gap: 0;
+  padding: 10px 14px;
+  background: #5b6f94;
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 9px;
+}
+
+.era-specimen--portal .era-specimen__logo {
+  width: 100%;
+  padding: 6px 8px;
+  background: #fff;
+  border-bottom: 3px solid #ff6600;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 22px;
+}
+
+.era-specimen--portal .era-specimen__row {
+  width: 100%;
+  flex: 1;
+  padding: 0 8px;
+  background: #eef3fa;
+  border-top: 14px solid #2b5594;
+}
+
+.era-specimen--portal .era-specimen__field {
+  height: 16px;
+  border: 2px inset #ddd;
+}
+
+.era-specimen--portal .era-specimen__button {
+  height: 16px;
+  background: #ece9d8;
+  border: 2px outset #fff;
+  font-weight: bold;
+}
+
+.era-specimen--web2 {
+  background: linear-gradient(#bfe0f7, #fff 80%);
+  font-family: 'Lucida Grande', 'Trebuchet MS', Arial, sans-serif;
+}
+
+.era-specimen--web2 .era-specimen__logo {
+  font-family: 'Arial Rounded MT Bold', 'Trebuchet MS', Arial, sans-serif;
+  font-size: 32px;
+  text-transform: lowercase;
+  letter-spacing: -0.03em;
+  color: #2a8fd8;
+}
+
+.era-specimen--web2 .era-specimen__field {
+  height: 24px;
+  border: 2px solid #9cc6e4;
+  border-radius: 5px;
+}
+
+.era-specimen--web2 .era-specimen__button {
+  height: 24px;
+  background: linear-gradient(#b7e35f 0%, #8ecb3c 50%, #74b81f 51%, #86c531 100%);
+  border: 1px solid #5a9a14;
+  border-radius: 5px;
+  color: #fff;
+  font-weight: bold;
+}
+
+.era-specimen--skeuo {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 3px)
+    #3d4047;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.era-specimen--skeuo .era-specimen__logo {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: bold;
+  font-size: 30px;
+  color: #f3ecdc;
+  text-shadow: 0 -1px 0 #000, 0 2px 3px rgba(0, 0, 0, 0.6);
+}
+
+.era-specimen--skeuo .era-specimen__row {
+  padding: 9px 10px;
+  background: linear-gradient(#f8f3e6, #ebe3cf);
+  border-radius: 6px;
+  outline: 1px dashed #c3b48f;
+  outline-offset: -4px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+.era-specimen--skeuo .era-specimen__field {
+  border: 1px solid #857b62;
+  border-radius: 999px;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+
+.era-specimen--skeuo .era-specimen__button {
+  background: linear-gradient(#9a6340, #5a3219);
+  border: 1px solid #3a1f0e;
+  border-radius: 5px;
+  color: #fff;
+  font-weight: bold;
+}
+
+.era-specimen--flat {
+  background: #16a085;
+  color: #fff;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.era-specimen--flat .era-specimen__logo {
+  font-size: 36px;
+  font-weight: 200;
+}
+
+.era-specimen--flat .era-specimen__field {
+  height: 24px;
+  border-radius: 2px;
+}
+
+.era-specimen--flat .era-specimen__button {
+  height: 24px;
+  background: #2c3e50;
+  border-radius: 2px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.era-specimen--material {
+  background:
+    linear-gradient(172deg, transparent 52%, #f5f6fa calc(52% + 1px)),
+    linear-gradient(135deg, #6a11cb, #2575fc);
+  font-family: Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.era-specimen--material .era-specimen__logo {
+  font-size: 28px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.era-specimen--material .era-specimen__row {
+  padding: 10px 12px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.28);
+}
+
+.era-specimen--material .era-specimen__field {
+  height: 18px;
+  border-bottom: 1px solid #9e9e9e;
+}
+
+.era-specimen--material .era-specimen__button {
+  background: #ff4081;
+  border-radius: 3px;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.era-specimen--glass {
+  background:
+    radial-gradient(circle at 18% 22%, #ff8fc7 0, transparent 40%),
+    radial-gradient(circle at 84% 16%, #8f7bff 0, transparent 42%),
+    radial-gradient(circle at 62% 92%, #5fd8ff 0, transparent 44%)
+    #e9ecff;
+  color: #1d1b3a;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+
+.era-specimen--glass .era-specimen__logo {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.era-specimen--glass .era-specimen__row {
+  padding: 9px 10px;
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 14px;
+}
+
+.era-specimen--glass .era-specimen__field {
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 8px;
+}
+
+.era-specimen--glass .era-specimen__button {
+  background: #1d1b3a;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.era-specimen--neobrutal {
+  align-items: flex-start;
+  padding-left: 16px;
+  background: #ffd23f;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.era-specimen--neobrutal .era-specimen__logo {
+  font-family: 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+}
+
+.era-specimen--neobrutal .era-specimen__row {
+  padding: 7px 8px;
+  background: #fff;
+  border: 2px solid #000;
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.era-specimen--neobrutal .era-specimen__field {
+  border: 2px solid #000;
+  border-radius: 6px;
+}
+
+.era-specimen--neobrutal .era-specimen__button {
+  background: #ff90e8;
+  border: 2px solid #000;
+  border-radius: 6px;
+  font-weight: 800;
+}
+
+@media (max-width: 760px) {
+  .era-gallery__backdrop {
+    --step: 92px;
+    padding: 0;
+  }
+
+  .era-gallery {
+    height: 100%;
+    padding: 1.5rem 1.25rem 1.5rem;
+  }
+
+  .era-gallery__title {
+    font-size: 2.1rem;
+  }
+
+  .era-carousel {
+    margin: 0 -1.25rem;
+  }
+
+  .era-carousel__stage {
+    height: 250px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  }
+
+  .era-piece {
+    scale: 0.72;
+  }
+
+  /* The arrows sit over the ends of the carousel, leaving it the full width. */
+  .era-carousel {
+    padding: 0;
+  }
+
+  .era-carousel__turn {
+    position: absolute;
+    top: 46%;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-top: -1.25rem;
+  }
+
+  .era-carousel__turn--back {
+    left: 0.4rem;
+  }
+
+  .era-carousel__turn--on {
+    right: 0.4rem;
+  }
+
+  .era-timeline__year {
+    font-size: 0.68rem;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .era-gallery__hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .era-piece,
+  .era-carousel__turn {
+    transition: none;
+  }
+}
