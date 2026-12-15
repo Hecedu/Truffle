@@ -12,9 +12,9 @@
   --label: #f7f6f2;
   --ink: #17181a;
   --dot: #d3372c;
-  --glow: 255, 240, 205;
   /* How far apart the pieces stand. */
   --step: 150px;
+  --piece-scale: 1;
 
   position: fixed;
   inset: 0;
@@ -96,12 +96,37 @@
 .era-carousel::before {
   content: '';
   position: absolute;
-  inset: 0;
+  /* Taller than the carousel, so the light has room to fade to nothing
+     above and below instead of being cut off at the edge. */
+  inset: -5rem 0 -2rem;
   background:
-    radial-gradient(ellipse 30% 46% at 50% 44%, rgba(var(--glow), 0.3), transparent),
-    radial-gradient(ellipse 26% 7% at 50% 89%, rgba(var(--glow), 0.2), transparent);
+    radial-gradient(ellipse 34% 40% at 50% 50%, color-mix(in srgb, var(--glow) 55%, transparent), color-mix(in srgb, var(--glow) 18%, transparent) 55%, transparent),
+    radial-gradient(ellipse 28% 6% at 50% 86%, color-mix(in srgb, var(--glow) 32%, transparent), transparent);
   pointer-events: none;
 }
+
+/* The backlight behind the centre piece, in that era's own colour. It is a
+   registered colour so it can fade from one era's to the next. */
+@property --glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff0cd;
+}
+
+.era-carousel {
+  --glow: #fff0cd;
+  transition: --glow 520ms ease;
+}
+
+.era-carousel[data-era='hypertext'] { --glow: #c8c8c8; }
+.era-carousel[data-era='geocities'] { --glow: #ffffff; }
+.era-carousel[data-era='portal'] { --glow: #7396e0; }
+.era-carousel[data-era='web2'] { --glow: #8fcbf5; }
+.era-carousel[data-era='skeuo'] { --glow: #8a8f9c; }
+.era-carousel[data-era='flat'] { --glow: #1fd1ad; }
+.era-carousel[data-era='material'] { --glow: #7d5cff; }
+.era-carousel[data-era='glass'] { --glow: #d59bff; }
+.era-carousel[data-era='neobrutal'] { --glow: #ffd23f; }
 
 .era-carousel__stage {
   position: relative;
@@ -112,6 +137,11 @@
   list-style: none;
   perspective: 1100px;
   perspective-origin: 50% 42%;
+  /* Dragging sideways turns the carousel; up and down still scrolls the gallery. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
   /* Pieces slip into the dark at either end. */
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%);
@@ -121,13 +151,17 @@
   position: absolute;
   top: 46%;
   left: 50%;
+  /* Never squeezed by a narrow stage: the centring below needs the true width. */
+  width: max-content;
   z-index: calc(20 - var(--distance));
   /* Side pieces step outwards, drop back and turn to face the centre. */
   transform:
     translate(-50%, -50%)
     translateX(calc(var(--offset) * var(--step) + var(--side) * var(--step) * 0.55))
     translateZ(calc(var(--distance) * -70px - (1 - 1 / (1 + var(--distance))) * 240px))
-    rotateY(calc(var(--side) * -50deg));
+    rotateY(calc(var(--side) * -50deg))
+    /* Scaled last, inside the transform, so the centring above is not scaled with it. */
+    scale(var(--piece-scale));
   /* The further from the spotlight, the darker. */
   filter: brightness(calc(1 - var(--distance) * 0.2 - min(var(--distance), 1) * 0.18));
   transition: transform 520ms cubic-bezier(0.22, 0.8, 0.26, 1), filter 520ms ease;
@@ -158,6 +192,11 @@
   cursor: pointer;
   /* The piece standing on a polished floor. */
   -webkit-box-reflect: below 10px linear-gradient(transparent 68%, rgba(255, 255, 255, 0.16));
+}
+
+.era-carousel__stage--dragging,
+.era-carousel__stage--dragging .era-piece__frame {
+  cursor: grabbing;
 }
 
 .era-piece__frame .era-specimen {
@@ -656,6 +695,7 @@
 @media (max-width: 760px) {
   .era-gallery__backdrop {
     --step: 92px;
+    --piece-scale: 0.72;
     padding: 0;
   }
 
@@ -676,10 +716,6 @@
     height: 250px;
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
     mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
-  }
-
-  .era-piece {
-    scale: 0.72;
   }
 
   /* The arrows sit over the ends of the carousel, leaving it the full width. */
@@ -709,14 +745,36 @@
     padding-right: 0;
   }
 
-  .era-gallery__hint {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .era-piece,
+  .era-carousel,
   .era-carousel__turn {
     transition: none;
+  }
+}
+
+/* Short phones: the gallery fits the screen without scrolling. */
+@media (max-width: 760px) and (max-height: 700px) {
+  .era-gallery {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .era-gallery__intro {
+    display: none;
+  }
+
+  .era-carousel__stage {
+    height: 220px;
+  }
+
+  .era-timeline {
+    margin-top: 1.2rem;
+  }
+
+  .era-gallery__hint {
+    margin-top: 0.7rem;
   }
 }

@@ -143,6 +143,24 @@ test('the era is chosen in the era gallery, not by the date', () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(page()).toHaveAttribute('data-era', 'flat');
 
+  // Dragging across the carousel turns it, and the click that ends the drag chooses nothing.
+  fireEvent.click(screen.getByRole('button', { name: /choose an era/i }));
+  const flatPiece = screen.getByRole('button', { name: /^flat design, 2013–2015$/i });
+  // jsdom has no PointerEvent, so the pointer events are sent as mouse events of the same names.
+  const pointer = (type: string, clientX: number) =>
+    fireEvent(flatPiece, new MouseEvent(type, { bubbles: true, clientX, button: 0 }));
+  pointer('pointerdown', 200);
+  pointer('pointermove', 130);
+  pointer('pointerup', 130);
+  fireEvent.click(flatPiece);
+  expect(page()).toHaveAttribute('data-era', 'material');
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  pointer('pointerdown', 130);
+  pointer('pointermove', 200);
+  pointer('pointerup', 200);
+  expect(page()).toHaveAttribute('data-era', 'flat');
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
   // Escape closes without changing anything.
   fireEvent.click(screen.getByRole('button', { name: /choose an era/i }));
   fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });

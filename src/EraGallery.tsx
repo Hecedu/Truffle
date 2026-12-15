@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import './EraGallery.css';
 import { DESIGN_ERAS, EraId, formatEraYears } from './lib/eras';
 
@@ -11,6 +11,8 @@ interface EraGalleryProps {
 const FOCUSABLE = 'a[href], button:not([disabled])';
 // Pieces further than this from the centre are out of sight.
 const VISIBLE_EITHER_SIDE = 3;
+// How far a finger or the mouse has to drag to turn the carousel by one piece.
+const DRAG_PER_PIECE = 56;
 
 // The era setting, as a museum carousel: each era of web design is a framed
 // piece, and the one in the centre, under the spotlight, is the one the page
@@ -41,6 +43,42 @@ function EraGallery({ selectedId, onSelect, onClose }: EraGalleryProps) {
     if (next !== selectedIndex) {
       onSelect(DESIGN_ERAS[next].id);
     }
+  };
+
+  // Dragging sideways across the carousel turns it, one piece for every
+  // DRAG_PER_PIECE pixels, for as long as the drag goes on.
+  const drag = useRef({ active: false, x: 0, turned: false });
+  const [isDragging, setIsDragging] = useState(false);
+  const onDragStart = (event: React.PointerEvent) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) {
+      return;
+    }
+    drag.current = { active: true, x: event.clientX, turned: false };
+  };
+  const onDragMove = (event: React.PointerEvent) => {
+    const state = drag.current;
+    if (!state.active) {
+      return;
+    }
+    const moved = event.clientX - state.x;
+    if (Math.abs(moved) < DRAG_PER_PIECE) {
+      return;
+    }
+    // Dragging to the left pulls the next piece in from the right.
+    turnTo(selectedIndex + (moved < 0 ? 1 : -1));
+    state.x = event.clientX;
+    state.turned = true;
+    setIsDragging(true);
+  };
+  const onDragEnd = () => {
+    drag.current.active = false;
+    setIsDragging(false);
+  };
+  // The click that ends a drag is not a choice.
+  const wasDrag = () => {
+    const turned = drag.current.turned;
+    drag.current.turned = false;
+    return turned;
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -110,7 +148,8 @@ function EraGallery({ selectedId, onSelect, onClose }: EraGalleryProps) {
           <button type='button' className='era-gallery__close' onClick={onClose}>Close</button>
         </header>
 
-        <div className='era-carousel'>
+        {/* The backlight takes its colour from the era in the centre. */}
+        <div className='era-carousel' data-era={selected.id}>
           <button
             type='button'
             className='era-carousel__turn era-carousel__turn--back'
@@ -123,7 +162,14 @@ function EraGallery({ selectedId, onSelect, onClose }: EraGalleryProps) {
             </svg>
           </button>
 
-          <ol className='era-carousel__stage'>
+          <ol
+            className={isDragging ? 'era-carousel__stage era-carousel__stage--dragging' : 'era-carousel__stage'}
+            onPointerDown={onDragStart}
+            onPointerMove={onDragMove}
+            onPointerUp={onDragEnd}
+            onPointerCancel={onDragEnd}
+            onPointerLeave={onDragEnd}
+          >
             {DESIGN_ERAS.map((era, index) => {
               const offset = index - selectedIndex;
               const isCentre = offset === 0;
@@ -148,6 +194,9 @@ function EraGallery({ selectedId, onSelect, onClose }: EraGalleryProps) {
                     onClick={() => {
                       // A piece off to the side comes to the centre; the centre
                       // piece is the choice, so clicking it closes the gallery.
+                      if (wasDrag()) {
+                        return;
+                      }
                       if (isCentre) {
                         onClose();
                       } else {
@@ -232,7 +281,7 @@ function EraGallery({ selectedId, onSelect, onClose }: EraGalleryProps) {
           ))}
         </ol>
 
-        <p className='era-gallery__hint'>Turn the carousel with the arrow keys. Press Enter, or click the piece in the centre, to choose it.</p>
+        <p className='era-gallery__hint'>Turn the carousel by dragging it or with the arrow keys. Press Enter, or click the piece in the centre, to choose it.</p>
       </div>
     </div>
   );

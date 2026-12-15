@@ -2371,3 +2371,150 @@
   min-height: 1.9em;
   vertical-align: middle;
 }
+
+/* ====================================================================
+   Phones: the landing page fits the screen without scrolling
+   Everything optional goes, and what stays is packed tighter. Heights
+   use svh so the browser's own bars are never counted as page.
+   ==================================================================== */
+
+@media (max-width: 767px) {
+  .App,
+  .App .truffle-landing,
+  .App .truffle-loading-screen {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  .App.App--landing .truffle-landing {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  /* The long hint and the era caption are the first things to go. */
+  .App.App--landing .truffle-note,
+  .App.App--landing .truffle-era-note {
+    display: none;
+  }
+
+  .App.App--landing .truffle-hero__head {
+    margin-bottom: 0.9rem;
+  }
+
+  .App.App--landing .truffle-tools {
+    margin-top: 0.75rem;
+  }
+
+  .App.App--landing .truffle-rule {
+    margin-bottom: 0.6rem;
+  }
+
+  .App.App--landing .truffle-footer {
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+
+  .App.App--landing .truffle-footer__deco {
+    width: 52px;
+    height: 52px;
+  }
+
+  /* The text-art pig is too wide to sit beside the footer text on a phone. */
+  .App--era-hypertext.App--landing .truffle-footer__deco {
+    display: none;
+  }
+
+  .App--era-web2.App--landing .truffle-wordmark {
+    font-size: 3.4rem;
+  }
+
+  .App--era-web2.App--landing .truffle-panel,
+  .App--era-glass.App--landing .truffle-panel,
+  .App--era-material.App--landing .truffle-panel {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .App--era-material.App--landing .truffle-landing {
+    padding-bottom: 0.75rem;
+  }
+
+  /* The floating buttons move back into the page so they cover nothing. */
+  .App--era-material.App--landing .truffle-tools {
+    position: static;
+    flex-direction: row;
+    gap: 0.6rem;
+  }
+
+  .App--era-material.App--landing .truffle-tools .truffle-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.15rem;
+  }
+
+  .App--era-glass.App--landing .truffle-footer {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.75rem;
+  }
+
+  .App--era-glass.App--landing .truffle-wordmark {
+    font-size: 3rem;
+  }
+
+  .App--era-glass.App--landing .truffle-hero__head {
+    margin-bottom: 0.6rem;
+  }
+
+  .App--era-glass.App--landing .truffle-tools {
+    margin-top: 0.6rem;
+  }
+
+  .App--era-neobrutal.App--landing .truffle-wordmark {
+    font-size: 3rem;
+  }
+
+  .App--era-neobrutal.App--landing .truffle-hero__head {
+    margin-bottom: 0.6rem;
+  }
+
+  .App--era-neobrutal.App--landing .truffle-tools {
+    margin-top: 0.6rem;
+  }
+
+  .App--era-neobrutal.App--landing .truffle-pig-perch {
+    margin-top: -0.75rem;
+  }
+
+  .App--era-neobrutal.App--landing .truffle-tagline {
+    margin-top: 0.4rem;
+  }
+
+  .App--era-neobrutal.App--landing .truffle-panel {
+    gap: 0.6rem;
+  }
+
+  .App--era-neobrutal.App--landing .truffle-search,
+  .App--era-neobrutal.App--landing .truffle-dates,
+  .App--era-neobrutal.App--landing .truffle-footer {
+    padding: 0.55rem;
+  }
+}
+
+/* On short phones, pack from the top so what room is left is at the bottom,
+   where the truffle rests. */
+@media (max-width: 767px) and (max-height: 700px) {
+  .App.App--landing .truffle-landing {
+    justify-content: flex-start;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .App.App--landing .truffle-hero__head {
+    margin-bottom: 0.45rem;
+  }
+
+  .App.App--landing .truffle-tools {
+    margin-top: 0.45rem;
+  }
+}
