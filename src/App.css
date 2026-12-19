@@ -2620,8 +2620,11 @@
   user-select: none;
 }
 
+/* Hearts and Zs rise out of the pig and over anything above it: fixed to the
+   viewport, on top of every panel and menu. Its script sets left/top. */
 .truffle-pig-hearts {
-  position: absolute;
+  position: fixed;
+  z-index: 30;
   pointer-events: none;
 }
 

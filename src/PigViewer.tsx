@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import { createPetPainter, makePetMaterial, PetPainter } from './pet3d';
@@ -78,6 +79,7 @@ const FLARES: Flare[] = [
 ];
 
 const WALK_TURN = 1.2;          // nearly side-on while walking, face still visible
+const REST_TURN = 0.75;         // three-quarter view while standing still
 const TURN_SPEED = 6;           // how quickly the pig swings round to a new heading
 const FADE_SECONDS = 0.2;       // blend time between animations
 const BLINK_EVERY_SECONDS = 3.2;
@@ -108,6 +110,10 @@ function PigViewer(props: PigViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bubbleRef = useRef<HTMLSpanElement>(null);
   const heartsRef = useRef<HTMLCanvasElement>(null);
+  // The hearts and Zs float above the whole interface, so their canvas lives at the top
+  // of the app rather than inside the pig's track, where panels around it would cover it.
+  // The app root keeps it inside the era's styling (--pet-* properties).
+  const floatersRoot = document.querySelector('.App') || document.body;
 
   useEffect(() => {
     const track = trackRef.current;
@@ -181,7 +187,11 @@ function PigViewer(props: PigViewerProps) {
       if (!showing || !heartsPainter) {
         return;
       }
-      heartsCanvas.style.left = `${left + canvasWidth / 2 - (floatersWidth * pixelScale) / 2}px`;
+      // Fixed to the viewport, above the pig wherever its track currently is on screen.
+      const trackBox = track.getBoundingClientRect();
+      const height = floatersHeight * pixelScale;
+      heartsCanvas.style.left = `${trackBox.left + left + canvasWidth / 2 - (floatersWidth * pixelScale) / 2}px`;
+      heartsCanvas.style.top = `${trackBox.bottom - settingsRef.current.renderHeight * pixelScale * 0.6 - height}px`;
       const { stagger, life, count } = FLOATERS[floaterKind];
       props.forEach((prop, index) => {
         const t = (floaterTime - index * stagger) / life; // 0..1 over its life
@@ -270,7 +280,9 @@ function PigViewer(props: PigViewerProps) {
       state = 'rest';
       flare = undefined;
       restLeft = between(s.minRestSeconds, s.maxRestSeconds);
-      targetYaw = between(-0.45, 0.45);
+      // Stay turned the way it was heading, eased back from side-on to a three-quarter view.
+      const heading = targetYaw !== 0 ? targetYaw : yaw;
+      targetYaw = (heading < 0 ? -1 : 1) * REST_TURN;
       play('Idle', false);
     };
 
@@ -596,19 +608,21 @@ function PigViewer(props: PigViewerProps) {
         style={{ bottom: renderHeight * pixelScale * 0.72 }}
         aria-hidden='true'
       />
-      <canvas
-        ref={heartsRef}
-        className='truffle-pig-hearts'
-        width={floatersWidth}
-        height={floatersHeight}
-        style={{
-          width: floatersWidth * pixelScale,
-          height: floatersHeight * pixelScale,
-          bottom: renderHeight * pixelScale * 0.6,
-          display: 'none',
-        }}
-        aria-hidden='true'
-      />
+      {createPortal(
+        <canvas
+          ref={heartsRef}
+          className='truffle-pig-hearts'
+          width={floatersWidth}
+          height={floatersHeight}
+          style={{
+            width: floatersWidth * pixelScale,
+            height: floatersHeight * pixelScale,
+            display: 'none',
+          }}
+          aria-hidden='true'
+        />,
+        floatersRoot,
+      )}
       <canvas
         ref={canvasRef}
         className='truffle-pig'
