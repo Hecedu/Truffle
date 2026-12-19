@@ -172,3 +172,49 @@ test('the era is chosen in the era gallery, not by the date', () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(page()).toHaveAttribute('data-era', 'flat');
 });
+
+// The Wayback page sends JSON text. A page that is leaving has no window left to name
+// as the sender, so its message arrives with no source.
+function sendFromFrame(iframe: HTMLElement, data: { event: string, [key: string]: unknown }, origin = 'https://web.archive.org') {
+  fireEvent(window, new MessageEvent('message', {
+    data: JSON.stringify(data),
+    origin,
+    source: data.event === 'pagehide' ? null : (iframe as HTMLIFrameElement).contentWindow,
+  }));
+}
+
+test('brings the status bar back when a new page starts arriving inside the preview', async () => {
+  const { iframe } = await renderPreview();
+  fireEvent.load(iframe);
+  await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+
+  sendFromFrame(iframe, { event: 'pagehide', pageUrl: 'https://web.archive.org/web/20000620010101if_/http://www.example.com/' });
+  expect(screen.getByRole('status')).toHaveTextContent('Opening the next page');
+
+  sendFromFrame(iframe, { event: 'playbackReady', pageUrl: 'https://web.archive.org/web/20000510193039/http://itools.mac.com/itoolsmainpc.html' });
+  expect(screen.getByRole('status')).toHaveTextContent('Opening itools.mac.com as captured May 10, 2000');
+  expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+
+  fireEvent.load(iframe);
+  await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+});
+
+test('ignores navigation messages that do not come from the preview frame', async () => {
+  const { iframe } = await renderPreview();
+  fireEvent.load(iframe);
+  await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+
+  const message = { event: 'playbackReady', pageUrl: 'https://web.archive.org/web/20000510193039/http://itools.mac.com/' };
+  sendFromFrame(iframe, message, 'https://evil.example');
+  fireEvent(window, new MessageEvent('message', { data: JSON.stringify(message), origin: 'https://web.archive.org', source: window }));
+  fireEvent(window, new MessageEvent('message', { data: JSON.stringify(message), origin: 'https://web.archive.org', source: null }));
+  sendFromFrame(iframe, { event: 'set height', value: 120 });
+
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+});
+
+test('keeps the first page\'s bar running, with its searched name, when the page announces itself', async () => {
+  const { iframe } = await renderPreview();
+  sendFromFrame(iframe, { event: 'playbackReady', pageUrl: 'https://web.archive.org/web/20000620010101if_/http://www.example.com/' });
+  expect(screen.getByRole('status')).toHaveTextContent('Opening example.com as captured Jun 20, 2000');
+});

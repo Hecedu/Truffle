@@ -121,3 +121,10 @@ test('leaves focus alone on load when the link did not have it', () => {
   rerender(<><PreviewStatusBar {...props} isLoading={false} focusAfterLoadRef={target} /><button ref={target}>page</button></>);
   expect(target.current).not.toHaveFocus();
 });
+
+test('speaks of the next page when the site is not known yet', () => {
+  const { rerender } = render(<PreviewStatusBar {...props} domain={null} capturedLabel={null} />);
+  expect(screen.getByRole('status')).toHaveTextContent('Opening the next page');
+  rerender(<PreviewStatusBar {...props} domain={null} capturedLabel={null} isLoading={false} />);
+  expect(screen.getByRole('status')).toHaveTextContent('Page loaded');
+});

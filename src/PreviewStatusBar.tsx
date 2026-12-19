@@ -9,8 +9,8 @@ const ASCII_CELLS = 10;
 const STOP_TICKING_MS = 30000;
 
 type PreviewStatusBarProps = {
-  /** The site being opened, as the visitor searched for it. */
-  domain: string;
+  /** The site being opened, or null when a page is on its way but not yet known. */
+  domain: string | null;
   /** The date the snapshot was captured, or null when it is not known. */
   capturedLabel: string | null;
   replayUrl: string;
@@ -73,12 +73,13 @@ function PreviewStatusBar({ domain, capturedLabel, replayUrl, isLoading, focusAf
   const isSlow = elapsedMs >= SLOW_LOAD_MS;
   const percent = isLoading ? estimateLoadProgress(elapsedMs) : 100;
   const filledCells = Math.round((percent / 100) * ASCII_CELLS);
+  const site = domain || 'the next page';
   const opening = capturedLabel
-    ? `Opening ${domain} as captured ${capturedLabel}`
-    : `Opening ${domain}`;
+    ? `Opening ${site} as captured ${capturedLabel}`
+    : `Opening ${site}`;
   // Saying so in the live region is how a screen reader learns the wait is over.
   const text = !isLoading
-    ? `Loaded ${domain}`
+    ? (domain ? `Loaded ${domain}` : 'Page loaded')
     : isSlow ? 'Still loading' : opening;
   const className = [
     'truffle-preview__loader',

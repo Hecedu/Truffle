@@ -18,6 +18,7 @@ import {
 } from './lib/wayback';
 import EraGallery from './EraGallery';
 import PreviewStatusBar from './PreviewStatusBar';
+import { describeReplayUrl, readReplayMessage, WAYBACK_ORIGIN } from './lib/replayMessages';
 import { DEFAULT_ERA_ID, EraId, getEraById, isEraId } from './lib/eras';
 
 // three.js is only fetched when the pig is shown, and only where WebGL exists.
@@ -37,6 +38,16 @@ function readStoredEra(): EraId {
     return DEFAULT_ERA_ID;
   }
 }
+
+type FrameVisit = {
+  count: number,
+  page: { domain: string, capturedLabel: string | null, url: string } | null,
+}
+
+const FIRST_VISIT: FrameVisit = { count: 0, page: null }
+
+/** A bar restarted by a message is taken down after this long even if no load is reported. */
+const FRAME_VISIT_TIMEOUT_MS = 45000
 
 const SEARCH_PROGRESS_STEPS: { step: WaybackSearchProgress['step'], label: string }[] = [
   {
@@ -92,7 +103,17 @@ function App() {
   const [searchResult, setSearchResult] = useState<WaybackSearchResult | null>(null)
   const [activeSnapshot, setActiveSnapshot] = useState<WaybackSnapshot | null>(null)
   const [isTopNavHidden, setIsTopNavHidden] = useState(false)
-  const [isIframeLoading, setIsIframeLoading] = useState(false)
+  const [isIframeLoading, setIsIframeLoadingState] = useState(false)
+  // Read by the message listener below, which must know the current value at once.
+  const isIframeLoadingRef = useRef(false)
+  const setIsIframeLoading = (isLoading: boolean) => {
+    isIframeLoadingRef.current = isLoading
+    setIsIframeLoadingState(isLoading)
+  }
+  // Pages opened by following links inside the preview. `count` is how many have
+  // started arriving since the searched page (0 = still the searched page); `page`
+  // is what the Wayback page has said about the latest one, when it has said anything.
+  const [frameVisit, setFrameVisit] = useState<FrameVisit>(FIRST_VISIT)
   const previewFrameRef = useRef<HTMLIFrameElement>(null)
   const appRef = useRef<HTMLDivElement>(null)
   const [searchProgressState, setSearchProgressState] = useState<WaybackSearchProgress>({
@@ -132,6 +153,14 @@ function App() {
   const snapshotDateNote = snapshotDateLabel && !isGuessedSnapshot
     ? `Closest archived page found: ${snapshotDateLabel}`
     : `Closest archived page near ${searchResult?.requestedDateLabel || formatArchiveDateLabel(dateParts)}`
+  // What the status bar says is opening: the searched site, or a page reached by a link.
+  const isFollowedLink = frameVisit.count > 0
+  const statusDomain = isFollowedLink
+    ? frameVisit.page?.domain ?? null
+    : searchResult?.searchedDomain || activeSnapshot?.candidate || null
+  const statusCapturedLabel = isFollowedLink || isGuessedSnapshot
+    ? frameVisit.page?.capturedLabel ?? null
+    : snapshotDateLabel
   // The page dresses itself in the era of web design chosen in the era gallery.
   const era = getEraById(eraId)
   const isStyledEra = era.id !== 'hypertext' && era.id !== 'geocities'
@@ -196,6 +225,7 @@ function App() {
     setActiveSnapshot(null)
     setIsTopNavHidden(false)
     setIsIframeLoading(false)
+    setFrameVisit(FIRST_VISIT)
   }
 
   async function getWebsite(event?: React.FormEvent, domainOverride?: string) {
@@ -238,6 +268,7 @@ function App() {
       })
       setSearchResult(result)
       setIsIframeLoading(true)
+      setFrameVisit(FIRST_VISIT)
       setActiveSnapshot(result.snapshot)
       setIsTopNavHidden(false)
       setIsSearching(false)
@@ -359,6 +390,51 @@ function App() {
     setIsSearching(false);
   }, [isThemeDark]);
 
+
+  // Following a link inside the preview loads a new archived page in the same frame.
+  // The frame is another site's, so the click itself cannot be seen; but the Wayback
+  // page tells its embedder when a new page starts to arrive, and the status bar
+  // comes back from then until the frame reports it loaded.
+  useEffect(() => {
+    if (!hasPreview) return undefined
+
+    const handleMessage = (event: MessageEvent) => {
+      const frame = previewFrameRef.current
+      if (!frame || event.origin !== WAYBACK_ORIGIN) return
+
+      const message = readReplayMessage(event.data)
+      if (!message) return
+      // A page that is leaving has no window left to be the source; anything else
+      // must come from the preview frame itself.
+      const isFromFrame = message.event === 'pagehide'
+        ? event.source === null || event.source === frame.contentWindow
+        : event.source === frame.contentWindow
+      if (!isFromFrame) return
+
+      // A page that is leaving says nothing about the one replacing it.
+      const described = message.event === 'pagehide' ? null : describeReplayUrl(message.pageUrl)
+      const page = described && message.pageUrl ? { ...described, url: message.pageUrl } : null
+
+      if (!isIframeLoadingRef.current) {
+        setIsIframeLoading(true)
+        setFrameVisit((visit) => ({ count: visit.count + 1, page }))
+      } else if (page) {
+        setFrameVisit((visit) => ({ ...visit, page }))
+      }
+    }
+
+    window.addEventListener('message', handleMessage)
+    return () => window.removeEventListener('message', handleMessage)
+  }, [hasPreview])
+
+  // The frame's load event normally ends the bar. If it was missed, do not leave a
+  // restarted bar up for good.
+  useEffect(() => {
+    if (!isIframeLoading || frameVisit.count === 0) return undefined
+
+    const timeout = setTimeout(() => setIsIframeLoading(false), FRAME_VISIT_TIMEOUT_MS)
+    return () => clearTimeout(timeout)
+  }, [isIframeLoading, frameVisit.count])
 
   // Browsers paint the page's own background where the app does not reach: behind
   // iOS Safari's status bar and toolbar, and when the page is pulled past its ends.
@@ -535,10 +611,10 @@ function App() {
                       </button> : <></>
                   }
                   <PreviewStatusBar
-                    key={`status ${activeSnapshot.replayUrl}`}
-                    domain={searchResult.searchedDomain || activeSnapshot.candidate}
-                    capturedLabel={isGuessedSnapshot ? null : snapshotDateLabel}
-                    replayUrl={activeSnapshot.replayUrl}
+                    key={`status ${activeSnapshot.replayUrl} ${frameVisit.count}`}
+                    domain={statusDomain}
+                    capturedLabel={statusCapturedLabel}
+                    replayUrl={isFollowedLink && frameVisit.page ? frameVisit.page.url : activeSnapshot.replayUrl}
                     isLoading={isIframeLoading}
                     focusAfterLoadRef={previewFrameRef}
                   />
