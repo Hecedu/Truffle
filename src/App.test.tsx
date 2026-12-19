@@ -83,7 +83,8 @@ test('renders an iframe preview after a successful archive search', async () => 
 test('supports immersive preview navigation controls and iframe loading state', async () => {
   const { container, iframe } = await renderPreview();
 
-  expect(screen.getByRole('status')).toHaveTextContent(/loading archived page/i);
+  expect(screen.getByRole('status')).toHaveTextContent('Opening example.com as captured Jun 20, 2000');
+  expect(screen.getByRole('progressbar', { name: /page loading estimate/i })).toBeInTheDocument();
 
   fireEvent.load(iframe);
   await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());

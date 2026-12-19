@@ -379,16 +379,114 @@
   background: white;
 }
 
+/* The status bar along the bottom of the preview while the archived page loads.
+   It lies over a page that is always light, so every era gives it its own solid
+   colours rather than inheriting the app's. Era looks are at the end of the file. */
 .truffle-preview__loader {
   position: absolute;
-  bottom: 0.75rem;
-  left: 0.75rem;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 3;
-  border: 1px solid currentColor;
-  background: rgba(255, 255, 255, 0.94);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-top: 1px solid currentColor;
+  background: #fff;
   color: #111;
-  padding: 0.55rem 0.8rem;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  text-align: left;
+}
+
+/* Loaded: the bar fills, then the strip fades. PreviewStatusBar removes it after 400ms. */
+.truffle-status--done {
+  opacity: 0;
+  transition: opacity 250ms ease 150ms;
+  /* The page underneath is ready: let clicks through while the strip fades. */
+  pointer-events: none;
+}
+
+/* Without the fade it would vanish at once; hold it so the full bar is seen. */
+@media (prefers-reduced-motion: reduce) {
+  .truffle-status--done {
+    opacity: 1;
+  }
+}
+
+.truffle-status__text {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.truffle-status__link {
+  flex: none;
+  text-decoration: underline;
+}
+
+/* The app's own link colours follow its theme; this link sits on the strip, so it
+   takes the strip's colour (or the era's --status-link), visited or not. */
+.App a.truffle-status__link,
+.App a.truffle-status__link:visited {
+  color: var(--status-link, inherit);
+}
+
+.truffle-status__bar {
+  flex: none;
+  width: var(--status-bar-width, min(11rem, 30%));
+  height: 0.8rem;
+  border: 1px solid currentColor;
+  background: rgba(127, 127, 127, 0.14);
+  overflow: hidden;
+}
+
+.truffle-status__bar-fill {
+  position: relative;
+  height: 100%;
+  background: #008000;
+  transition: width 240ms linear;
+}
+
+/* Rendered always; shown only by the eras that use them. */
+.truffle-status__throbber,
+.truffle-status__ascii,
+.truffle-status__percent {
+  display: none;
+  flex: none;
+}
+
+@media (max-width: 767px) {
+  .truffle-preview__loader {
+    flex-wrap: wrap;
+    row-gap: 0.3rem;
+  }
+
+  /* The text takes the first line whole and wraps, so a long domain keeps its date. */
+  .truffle-status__text {
+    flex-basis: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .truffle-status__bar {
+    order: 5;
+    width: 100%;
+  }
+
+  .truffle-status__percent {
+    order: 6;
+  }
+
+  /* The slow-load link shares the second line with the bar. */
+
+  .truffle-status--slow .truffle-status__bar {
+    flex: 1 1 5rem;
+    width: auto;
+  }
 }
 
 .truffle-preview__frame {
@@ -4176,5 +4274,432 @@
 
   .App--era-neumorph.App--landing .truffle-rule {
     margin-top: 0;
+  }
+}
+
+/* ====================================================================
+   Preview status bar, era by era
+   What each era's browser or site showed while a page was on its way.
+   ==================================================================== */
+
+@keyframes truffle-status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes truffle-status-shine {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(350%);
+  }
+}
+
+/* 1990-1994: a line of text, and a bar typed out of characters. */
+.App--era-hypertext .truffle-preview__loader {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.App--era-hypertext .truffle-status__ascii {
+  display: inline;
+  white-space: pre;
+}
+
+/* Still there for screen readers, which get the value from it. */
+.App--era-hypertext .truffle-status__bar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+/* 1995-2004: the grey status bar at the foot of the browser window. */
+.App--era-geocities .truffle-preview__loader,
+.App--era-portal .truffle-preview__loader {
+  gap: 3px;
+  border-top: 1px solid #fff;
+  background: #c0c0c0;
+  color: #000;
+  padding: 2px 3px;
+  font: 12px/1.3 'MS Sans Serif', Tahoma, Geneva, sans-serif;
+  box-shadow: 0 -1px 0 #808080;
+}
+
+.App--era-geocities .truffle-status__text,
+.App--era-portal .truffle-status__text,
+.App--era-geocities .truffle-status__bar,
+.App--era-portal .truffle-status__bar {
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+}
+
+.App--era-geocities .truffle-status__text,
+.App--era-portal .truffle-status__text {
+  padding: 1px 6px;
+}
+
+.App--era-geocities .truffle-status__bar,
+.App--era-portal .truffle-status__bar {
+  height: 18px;
+  padding: 2px;
+  background: #c0c0c0;
+}
+
+.App--era-geocities .truffle-status__bar-fill,
+.App--era-portal .truffle-status__bar-fill {
+  background: repeating-linear-gradient(90deg, #000080 0 8px, transparent 8px 10px);
+  transition: none;
+}
+
+.App--era-geocities .truffle-status__throbber,
+.App--era-portal .truffle-status__throbber {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: 0 3px;
+  border: 2px solid #000080;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+.App--era-geocities .truffle-status--done .truffle-status__throbber,
+.App--era-portal .truffle-status--done .truffle-status__throbber {
+  border-right-color: #000080;
+}
+
+/* 1999-2005: the preloader. Tiny type, a hairline bar and a count. */
+.App--era-flash .truffle-preview__loader {
+  gap: 10px;
+  border-top: 1px solid #000;
+  background: #1b1d20;
+  color: #c9ced3;
+  padding: 7px 10px;
+  font: 9px/1.4 Verdana, Geneva, Tahoma, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  --status-bar-width: min(14rem, 35%);
+}
+
+.App--era-flash .truffle-status__bar {
+  height: 7px;
+  padding: 1px;
+  border: 1px solid #6b737b;
+  background: none;
+}
+
+.App--era-flash .truffle-status__bar-fill {
+  background: #ff6a00;
+}
+
+.App--era-flash .truffle-status__percent {
+  display: inline;
+  min-width: 9.5em;
+  color: #ff6a00;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.App--era-flash .truffle-status__link {
+  --status-link: #ff6a00;
+}
+
+/* On a phone the bar and its count share the second line. */
+@media (max-width: 767px) {
+  .App--era-flash .truffle-status__bar {
+    flex: 1 1 5rem;
+    width: auto;
+  }
+}
+
+/* 2004-2012: glossy bars with a shine sliding along them. */
+.App--era-aero .truffle-status__bar-fill::after,
+.App--era-web2 .truffle-status__bar-fill::after,
+.App--era-skeuo .truffle-status__bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  opacity: 0;
+}
+
+.App--era-aero .truffle-preview__loader {
+  border-top: 1px solid #6aa3cc;
+  background: linear-gradient(rgba(255, 255, 255, 0.94), rgba(214, 236, 250, 0.94));
+  color: #0c3557;
+  font-family: 'Segoe UI', Frutiger, 'Myriad Pro', 'Lucida Grande', 'Helvetica Neue', Arial, sans-serif;
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+.App--era-aero .truffle-status__bar {
+  height: 0.95rem;
+  border: 1px solid #6aa3cc;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 2px 3px rgba(0, 50, 100, 0.25);
+}
+
+.App--era-aero .truffle-status__bar-fill {
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(#c9f59a, #6fd12a 49%, #3fae06 50%, #7fdc3c);
+}
+
+.App--era-web2 .truffle-preview__loader {
+  border-top: 1px solid #b7d5ea;
+  background: linear-gradient(#fefefe, #e6eff6);
+  color: #33475b;
+  font-family: 'Lucida Grande', 'Lucida Sans Unicode', 'Trebuchet MS', Arial, sans-serif;
+  font-size: 0.78rem;
+}
+
+.App--era-web2 .truffle-status__bar {
+  height: 0.95rem;
+  border: 1px solid #9cc6e4;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.App--era-web2 .truffle-status__bar-fill {
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(#8fd0f7, #2a8fd8 50%, #1b76c4 51%, #3a9be0);
+}
+
+.App--era-web2 .truffle-status__link {
+  --status-link: #1b76c4;
+}
+
+.App--era-skeuo .truffle-preview__loader {
+  border-top: 1px solid #1c1d20;
+  background: linear-gradient(#585b62, #34363c);
+  color: #e6e1d6;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.App--era-skeuo .truffle-status__bar {
+  height: 1.05rem;
+  padding: 2px;
+  border: 1px solid #1c1d20;
+  border-radius: 999px;
+  background: linear-gradient(#b9b08c, #e9e1bd);
+  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.App--era-skeuo .truffle-status__bar-fill {
+  overflow: hidden;
+  border-radius: 999px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.12) 48%, transparent 50%, rgba(0, 0, 0, 0.18)),
+    repeating-linear-gradient(115deg, #a9642f 0 10px, #8a4d20 10px 20px);
+  box-shadow: inset 0 0 0 1px rgba(60, 25, 5, 0.6);
+}
+
+.App--era-skeuo .truffle-status__link {
+  --status-link: #f0d7a8;
+}
+
+/* 2006-2010: a strip of paper, filled in with a felt-tip. */
+.App--era-grunge .truffle-preview__loader {
+  border-top: 2px solid #33281c;
+  background: var(--grain), #f5efdf;
+  color: #33281c;
+  font-family: var(--hand);
+  font-size: 0.95rem;
+}
+
+.App--era-grunge .truffle-status__bar {
+  height: 0.95rem;
+  border: 2px solid #33281c;
+  border-radius: var(--wobble);
+  background: none;
+  transform: rotate(-1deg);
+}
+
+.App--era-grunge .truffle-status__bar-fill {
+  background: repeating-linear-gradient(115deg, #a3321a 0 5px, transparent 5px 7px);
+}
+
+.App--era-grunge .truffle-status__link {
+  --status-link: #7d2412;
+}
+
+/* 2011-2015: the striped progress bar. */
+.App--era-bootstrap .truffle-preview__loader {
+  border-top: 1px solid #ddd;
+  background: #f5f5f5;
+  color: #333;
+  padding: 6px 12px;
+  font: 13px/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.App--era-bootstrap .truffle-status__bar {
+  height: 14px;
+  border: 0;
+  border-radius: 4px;
+  background: #e2e2e2;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.App--era-bootstrap .truffle-status__bar-fill {
+  background-color: #337ab7;
+  background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+  background-size: 40px 40px;
+}
+
+.App--era-bootstrap .truffle-status__link {
+  --status-link: #337ab7;
+}
+
+/* 2013-2019: a thin line across the top edge of the strip. */
+.App--era-flat .truffle-status__bar,
+.App--era-material .truffle-status__bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  width: auto;
+  height: 4px;
+  border: 0;
+}
+
+.App--era-flat .truffle-preview__loader {
+  border-top: 0;
+  /* A shade darker than the era's page green, for white text that passes AA. */
+  background: #0e7c66;
+  color: #fff;
+  padding: 0.6rem 0.9rem 0.4rem;
+  font-family: 'Helvetica Neue', Helvetica, 'Segoe UI', Arial, sans-serif;
+}
+
+.App--era-flat .truffle-status__bar {
+  background: #8fd6c8;
+}
+
+.App--era-flat .truffle-status__bar-fill {
+  background: #2c3e50;
+}
+
+.App--era-material .truffle-preview__loader {
+  border-top: 0;
+  background: #fff;
+  color: #424242;
+  padding: 0.65rem 1rem 0.45rem;
+  font-family: Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.App--era-material .truffle-status__bar {
+  background: #ffc6d9;
+}
+
+.App--era-material .truffle-status__bar-fill {
+  background: #ff4081;
+}
+
+.App--era-material .truffle-status__link {
+  --status-link: #3f51b5;
+}
+
+/* 2019-2021: a track pressed into the surface. */
+.App--era-neumorph .truffle-preview__loader {
+  border-top: 0;
+  background: #e0e5ec;
+  color: #44476a;
+  padding: 0.5rem 0.9rem;
+  font-family: var(--font);
+  box-shadow: 0 -6px 14px rgba(163, 177, 198, 0.6);
+}
+
+.App--era-neumorph .truffle-status__bar {
+  height: 0.95rem;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  box-shadow: inset 3px 3px 6px #a3b1c6, inset -3px -3px 6px #fff;
+}
+
+.App--era-neumorph .truffle-status__bar-fill {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9a91ee, #5b4ee0);
+}
+
+/* 2020-2022: frosted glass over the page. */
+.App--era-glass .truffle-preview__loader {
+  border-top: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.6);
+  color: #1d1b3a;
+  padding: 0.5rem 0.9rem;
+  font-family: var(--font);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 -8px 24px rgba(60, 40, 140, 0.15);
+}
+
+.App--era-glass .truffle-status__bar {
+  height: 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(29, 27, 58, 0.15);
+}
+
+.App--era-glass .truffle-status__bar-fill {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8f6bff, #5b3df5);
+}
+
+/* 2023 on: loud colour, thick outlines, hard shadow. */
+.App--era-neobrutal .truffle-preview__loader {
+  border-top: 3px solid #000;
+  background: #ffd23f;
+  color: #000;
+  padding: 0.45rem 0.8rem;
+  font-family: var(--font);
+  font-weight: 700;
+}
+
+.App--era-neobrutal .truffle-status__bar {
+  height: 1.2rem;
+  margin-right: 3px;
+  border: 3px solid #000;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.App--era-neobrutal .truffle-status__bar-fill {
+  border-right: 3px solid #000;
+  background: #ff90e8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .App--era-geocities .truffle-status__throbber,
+  .App--era-portal .truffle-status__throbber {
+    animation: truffle-status-spin 0.9s steps(8) infinite;
+  }
+
+  .App--era-geocities .truffle-status--done .truffle-status__throbber,
+  .App--era-portal .truffle-status--done .truffle-status__throbber {
+    animation: none;
+  }
+
+  .App--era-aero .truffle-status__bar-fill::after,
+  .App--era-web2 .truffle-status__bar-fill::after,
+  .App--era-skeuo .truffle-status__bar-fill::after {
+    opacity: 1;
+    animation: truffle-status-shine 1.6s linear infinite;
+  }
+
+  .App--era-bootstrap .truffle-status__bar-fill {
+    animation: truffle-bootstrap-stripes 2s linear infinite;
   }
 }

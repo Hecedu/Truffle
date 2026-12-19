@@ -17,6 +17,7 @@ import {
   WaybackServiceError,
 } from './lib/wayback';
 import EraGallery from './EraGallery';
+import PreviewStatusBar from './PreviewStatusBar';
 import { DEFAULT_ERA_ID, EraId, getEraById, isEraId } from './lib/eras';
 
 // three.js is only fetched when the pig is shown, and only where WebGL exists.
@@ -92,6 +93,7 @@ function App() {
   const [activeSnapshot, setActiveSnapshot] = useState<WaybackSnapshot | null>(null)
   const [isTopNavHidden, setIsTopNavHidden] = useState(false)
   const [isIframeLoading, setIsIframeLoading] = useState(false)
+  const previewFrameRef = useRef<HTMLIFrameElement>(null)
   const [searchProgressState, setSearchProgressState] = useState<WaybackSearchProgress>({
     detail: 'Preparing archive search.',
     step: 'prepare',
@@ -514,13 +516,16 @@ function App() {
                         ↓
                       </button> : <></>
                   }
-                  {
-                    isIframeLoading ?
-                      <div className='truffle-preview__loader' role='status' aria-live='polite'>
-                        Loading archived page...
-                      </div> : <></>
-                  }
+                  <PreviewStatusBar
+                    key={`status ${activeSnapshot.replayUrl}`}
+                    domain={searchResult.searchedDomain || activeSnapshot.candidate}
+                    capturedLabel={isGuessedSnapshot ? null : snapshotDateLabel}
+                    replayUrl={activeSnapshot.replayUrl}
+                    isLoading={isIframeLoading}
+                    focusAfterLoadRef={previewFrameRef}
+                  />
                   <iframe
+                    ref={previewFrameRef}
                     key={activeSnapshot.replayUrl}
                     className='truffle-preview__frame'
                     src={activeSnapshot.replayUrl}
