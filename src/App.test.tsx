@@ -117,20 +117,24 @@ test('the era is chosen in the era gallery, not by the date', () => {
   // Turning the carousel, by button or by keyboard, changes the page straight away.
   fireEvent.click(screen.getByRole('button', { name: /next era/i }));
   expect(page()).toHaveAttribute('data-era', 'portal');
-  fireEvent.keyDown(gallery, { key: 'ArrowRight' });
-  expect(page()).toHaveAttribute('data-era', 'web2');
-  expect(localStorage.getItem('truffleEra')).toBe('web2');
-  expect(screen.getByRole('link', { name: /read about web 2\.0 on wikipedia/i })).toHaveAttribute(
+  expect(localStorage.getItem('truffleEra')).toBe('portal');
+  expect(screen.getByRole('link', { name: /read about table-layout portal on wikipedia/i })).toHaveAttribute(
     'href',
-    'https://en.wikipedia.org/wiki/Web_2.0',
+    'https://en.wikipedia.org/wiki/Web_portal',
   );
+  fireEvent.keyDown(gallery, { key: 'ArrowRight' });
+  expect(page()).toHaveAttribute('data-era', 'flash');
   fireEvent.keyDown(gallery, { key: 'ArrowLeft' });
   expect(page()).toHaveAttribute('data-era', 'portal');
+
+  // A year on the timeline jumps straight to its era.
+  fireEvent.click(screen.getByRole('button', { name: /go to skeuomorphism/i }));
+  expect(page()).toHaveAttribute('data-era', 'skeuo');
 
   // Enter settles on the piece in the centre and closes the gallery.
   fireEvent.keyDown(gallery, { key: 'Enter' });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  expect(page()).toHaveAttribute('data-era', 'portal');
+  expect(page()).toHaveAttribute('data-era', 'skeuo');
 
   // Clicking a piece off to the side only brings it to the centre.
   fireEvent.click(screen.getByRole('button', { name: /choose an era/i }));

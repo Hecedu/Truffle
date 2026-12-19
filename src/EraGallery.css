@@ -127,6 +127,11 @@
 .era-carousel[data-era='material'] { --glow: #7d5cff; }
 .era-carousel[data-era='glass'] { --glow: #d59bff; }
 .era-carousel[data-era='neobrutal'] { --glow: #ffd23f; }
+.era-carousel[data-era='flash'] { --glow: #ff8a3d; }
+.era-carousel[data-era='aero'] { --glow: #5fd0ff; }
+.era-carousel[data-era='grunge'] { --glow: #c9a86a; }
+.era-carousel[data-era='bootstrap'] { --glow: #5b9bd5; }
+.era-carousel[data-era='neumorph'] { --glow: #dfe6f0; }
 
 .era-carousel__stage {
   position: relative;
@@ -539,26 +544,31 @@
   text-shadow: 0 -1px 0 #000, 0 2px 3px rgba(0, 0, 0, 0.6);
 }
 
+/* A notepad: a leather binding with a stitched seam, over yellow paper. */
 .era-specimen--skeuo .era-specimen__row {
-  padding: 9px 10px;
-  background: linear-gradient(#f8f3e6, #ebe3cf);
-  border-radius: 6px;
-  outline: 1px dashed #c3b48f;
-  outline-offset: -4px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+  padding: 19px 10px 9px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 228, 180, 0.7) 0 4px, transparent 4px 7px) 0 7px / 100% 1px no-repeat,
+    linear-gradient(#9a6038, #5e3519) 0 0 / 100% 11px no-repeat,
+    linear-gradient(#f8efba, #f1e4a2);
+  border-radius: 5px 5px 2px 2px;
+  box-shadow: 0 1px 0 #d2c486, 0 2px 0 #f7eec0, 0 5px 9px rgba(0, 0, 0, 0.6);
 }
 
 .era-specimen--skeuo .era-specimen__field {
-  border: 1px solid #857b62;
+  border: 1px solid #6f6238;
   border-radius: 999px;
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
 }
 
 .era-specimen--skeuo .era-specimen__button {
-  background: linear-gradient(#9a6340, #5a3219);
-  border: 1px solid #3a1f0e;
+  background: linear-gradient(#a56a40, #5a3219);
+  border: 1px solid #2c1608;
   border-radius: 5px;
-  color: #fff;
+  outline: 1px dashed rgba(255, 228, 180, 0.6);
+  outline-offset: -3px;
+  color: #fff2d8;
+  font-family: Georgia, serif;
   font-weight: bold;
 }
 
@@ -692,6 +702,208 @@
   font-weight: 800;
 }
 
+.era-specimen--flash {
+  align-items: flex-start;
+  padding-left: 18px;
+  background:
+    repeating-linear-gradient(135deg, #ff6a00 0 5px, transparent 5px 10px) top / 100% 4px no-repeat,
+    linear-gradient(#f6f7f8, #d5d9dd);
+  box-shadow: inset 0 0 0 5px #26292d;
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.era-specimen--flash .era-specimen__logo {
+  font-family: 'Arial Black', Impact, Arial, sans-serif;
+  font-size: 30px;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  text-transform: lowercase;
+  color: #ff6a00;
+}
+
+.era-specimen--flash .era-specimen__field {
+  height: 16px;
+  border: 1px solid #7d858d;
+}
+
+.era-specimen--flash .era-specimen__button {
+  height: 16px;
+  background: linear-gradient(#ff9a3d, #e04e00);
+  border: 1px solid #a83a00;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: bold;
+}
+
+.era-specimen--aero {
+  background:
+    url('./Assets/aero-bubble.svg') 10% 18% / 34px no-repeat,
+    url('./Assets/aero-bubble.svg') 90% 30% / 20px no-repeat,
+    url('./Assets/aero-day.svg') center bottom / cover no-repeat #6cc7f5;
+  font-family: 'Segoe UI', Frutiger, 'Myriad Pro', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.era-specimen--aero .era-specimen__logo {
+  font-size: 32px;
+  font-weight: 300;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(0, 90, 180, 0.8), 0 1px 2px rgba(0, 50, 110, 0.6);
+}
+
+.era-specimen--aero .era-specimen__row {
+  padding: 8px 9px;
+  background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.5) 49%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.4));
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 9px;
+  box-shadow: 0 4px 10px rgba(0, 60, 120, 0.35);
+}
+
+.era-specimen--aero .era-specimen__field {
+  border: 1px solid #6aa3cc;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 3px rgba(0, 50, 100, 0.22);
+}
+
+.era-specimen--aero .era-specimen__button {
+  background: linear-gradient(#b9e6ff, #55b6f0 49%, #1487de 50%, #62ccff);
+  border: 1px solid #0b62a8;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.era-specimen--grunge {
+  background:
+    radial-gradient(ellipse 40% 30% at 12% 14%, rgba(110, 70, 25, 0.3), transparent 70%),
+    radial-gradient(ellipse at center, transparent 40%, rgba(60, 35, 10, 0.4)) #cfc09d;
+  font-family: 'Bradley Hand', 'Segoe Print', 'Marker Felt', 'Comic Sans MS', cursive;
+  font-weight: 700;
+  color: #33281c;
+}
+
+.era-specimen--grunge .era-specimen__logo {
+  padding: 3px 8px 1px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  font-family: Impact, Haettenschweiler, 'Arial Black', sans-serif;
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a3321a;
+  transform: rotate(-4deg);
+}
+
+.era-specimen--grunge .era-specimen__row {
+  position: relative;
+  padding: 10px 9px 8px;
+  background: #f5efdf;
+  box-shadow: 1px 2px 5px rgba(40, 25, 5, 0.45);
+  transform: rotate(-1deg);
+}
+
+.era-specimen--grunge .era-specimen__row::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: -14px;
+  width: 38px;
+  height: 11px;
+  background: rgba(238, 222, 160, 0.8);
+  transform: rotate(-30deg);
+}
+
+.era-specimen--grunge .era-specimen__field {
+  background: #fffaf0;
+  border: 2px solid #33281c;
+  border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px;
+}
+
+.era-specimen--grunge .era-specimen__button {
+  background: #a3321a;
+  border: 2px solid #33281c;
+  border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px;
+  color: #f8f1de;
+}
+
+.era-specimen--bootstrap {
+  justify-content: flex-start;
+  gap: 8px;
+  background: #fff;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #333;
+}
+
+.era-specimen--bootstrap::before {
+  content: '';
+  flex: 0 0 auto;
+  align-self: stretch;
+  height: 18px;
+  background: #222;
+}
+
+.era-specimen--bootstrap .era-specimen__logo {
+  align-self: stretch;
+  margin: 0 14px;
+  padding: 16px 0;
+  background: #eee;
+  border-radius: 5px;
+  font-size: 30px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.era-specimen--bootstrap .era-specimen__field {
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+}
+
+.era-specimen--bootstrap .era-specimen__button {
+  background: #337ab7;
+  border: 1px solid #2e6da4;
+  border-radius: 3px;
+  color: #fff;
+}
+
+.era-specimen--neumorph {
+  gap: 12px;
+  background: #e0e5ec;
+  font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #44476a;
+}
+
+.era-specimen--neumorph .era-specimen__logo {
+  font-size: 32px;
+  font-weight: 800;
+  color: #bdc5d3;
+  text-shadow: 2px 2px 3px #a3b1c6, -2px -2px 3px #fff;
+}
+
+.era-specimen--neumorph .era-specimen__row {
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  box-shadow: 5px 5px 10px #a3b1c6, -5px -5px 10px #fff;
+}
+
+.era-specimen--neumorph .era-specimen__field {
+  background: #e0e5ec;
+  border-radius: 999px;
+  box-shadow: inset 3px 3px 5px #a3b1c6, inset -3px -3px 5px #fff;
+}
+
+.era-specimen--neumorph .era-specimen__button {
+  border-radius: 999px;
+  box-shadow: 3px 3px 6px #a3b1c6, -3px -3px 6px #fff;
+  color: #5b4ee0;
+  font-weight: 800;
+}
+
 @media (max-width: 760px) {
   .era-gallery__backdrop {
     --step: 92px;
@@ -739,10 +951,45 @@
     right: 0.4rem;
   }
 
+  /* Too many eras to print every year on a phone: each gets an equal share
+     of the line and a dot, and only the first, the last and the chosen
+     year are written out. */
+  .era-timeline__stop {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .era-timeline::before {
+    left: calc(100% / 28);
+    right: calc(100% / 28);
+  }
+
   .era-timeline__year {
+    width: 100%;
     font-size: 0.68rem;
     padding-left: 0;
     padding-right: 0;
+    white-space: nowrap;
+    color: transparent;
+  }
+
+  .era-timeline__year:hover {
+    color: transparent;
+  }
+
+  .era-timeline__stop:first-child .era-timeline__year,
+  .era-timeline__stop:last-child .era-timeline__year {
+    color: rgba(241, 239, 233, 0.6);
+  }
+
+  /* An end year steps aside when the chosen year is right beside it. */
+  .era-timeline__stop:first-child:has(+ .era-timeline__stop [aria-pressed='true']) .era-timeline__year,
+  .era-timeline:has(.era-timeline__stop:nth-last-child(2) [aria-pressed='true']) .era-timeline__stop:last-child .era-timeline__year {
+    color: transparent;
+  }
+
+  .era-timeline .era-timeline__year[aria-pressed='true'] {
+    color: var(--room-text);
   }
 
 }

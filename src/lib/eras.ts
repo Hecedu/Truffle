@@ -1,11 +1,16 @@
 export type EraId =
   | 'hypertext'
   | 'geocities'
+  | 'flash'
   | 'portal'
+  | 'aero'
   | 'web2'
+  | 'grunge'
   | 'skeuo'
+  | 'bootstrap'
   | 'flat'
   | 'material'
+  | 'neumorph'
   | 'glass'
   | 'neobrutal'
 
@@ -38,15 +43,21 @@ export interface DesignEra {
   pet: EraPet
 }
 
-// Ordered oldest to newest.
+// Ordered by the year each look arrived. Looks overlapped: Flash sites ran
+// beside the portals, grunge beside Web 2.0, and so on.
 export const DESIGN_ERAS: DesignEra[] = [
   { id: 'hypertext', from: 1990, to: 1994, name: 'Plain hypertext', summary: 'Grey pages, blue links and whatever the browser drew by default. Documents, not designs.', wikipedia: 'https://en.wikipedia.org/wiki/History_of_the_World_Wide_Web', logo: 'text', pet: { ...CHUNKY, framesPerSecond: 5 } },
   { id: 'geocities', from: 1995, to: 2000, name: 'Homepage era', summary: 'Personal homepages in Times New Roman, with WordArt logos and animated GIFs.', wikipedia: 'https://en.wikipedia.org/wiki/GeoCities', logo: 'image', pet: CHUNKY },
-  { id: 'portal', from: 2001, to: 2004, name: 'Table-layout portal', summary: 'Fixed-width boxes, tiny Verdana and bevelled buttons, laid out with tables.', wikipedia: 'https://en.wikipedia.org/wiki/Web_portal', logo: 'image', pet: { ...CHUNKY, framesPerSecond: 12 } },
+  { id: 'portal', from: 1998, to: 2004, name: 'Table-layout portal', summary: 'Fixed-width boxes, tiny Verdana and bevelled buttons, laid out with tables.', wikipedia: 'https://en.wikipedia.org/wiki/Web_portal', logo: 'image', pet: { ...CHUNKY, framesPerSecond: 12 } },
+  { id: 'flash', from: 1999, to: 2005, name: 'Flash sites', summary: 'A small stage in the middle of the screen, a loading bar, tiny pixel type and everything gliding into place.', wikipedia: 'https://en.wikipedia.org/wiki/Adobe_Flash', logo: 'text', pet: { detail: 4, framesPerSecond: 12, shading: 'toon', antialias: true, outline: 2 } },
+  { id: 'aero', from: 2004, to: 2012, name: 'Frutiger Aero', summary: 'Blue skies, green hills, bubbles and glassy panels with a shine across the top.', wikipedia: 'https://en.wikipedia.org/wiki/Frutiger_Aero', logo: 'text', pet: { detail: 4, framesPerSecond: 0, shading: 'gloss', antialias: true } },
   { id: 'web2', from: 2005, to: 2009, name: 'Web 2.0', summary: 'Glossy buttons, soft gradients, reflections and a Beta badge on everything.', wikipedia: 'https://en.wikipedia.org/wiki/Web_2.0', logo: 'text', pet: { detail: 4, framesPerSecond: 0, shading: 'gloss', antialias: true } },
+  { id: 'grunge', from: 2006, to: 2010, name: 'Grunge and hand-made', summary: 'Worn paper, masking tape, stamped lettering and handwriting. The scrapbook answer to all the gloss.', logo: 'text', pet: { detail: 4, framesPerSecond: 0, shading: 'toon', antialias: true } },
   { id: 'skeuo', from: 2010, to: 2012, name: 'Skeuomorphism', summary: 'Interfaces made to look like real materials: linen, paper, stitching and leather.', wikipedia: 'https://en.wikipedia.org/wiki/Skeuomorph', logo: 'text', pet: { detail: 4, framesPerSecond: 0, shading: 'gloss', antialias: true } },
+  { id: 'bootstrap', from: 2011, to: 2015, name: 'Bootstrap', summary: 'A dark bar across the top, a big grey welcome box and blue buttons: the framework look half the web shared.', wikipedia: 'https://en.wikipedia.org/wiki/Bootstrap_(front-end_framework)', logo: 'text', pet: { detail: 4, framesPerSecond: 0, shading: 'soft', antialias: true } },
   { id: 'flat', from: 2013, to: 2015, name: 'Flat design', summary: 'Depth thrown out. Solid colour, thin type and outlined buttons.', wikipedia: 'https://en.wikipedia.org/wiki/Flat_design', logo: 'text', pet: { detail: 4, framesPerSecond: 0, shading: 'flat', antialias: true } },
-  { id: 'material', from: 2016, to: 2019, name: 'Material and bold gradients', summary: 'Paper-like cards that cast shadows to show height, over big diagonal gradients.', wikipedia: 'https://en.wikipedia.org/wiki/Material_Design', logo: 'text', pet: { detail: 4, framesPerSecond: 0, shading: 'soft', antialias: true } },
+  { id: 'material', from: 2014, to: 2019, name: 'Material and bold gradients', summary: 'Paper-like cards that cast shadows to show height, over big diagonal gradients.', wikipedia: 'https://en.wikipedia.org/wiki/Material_Design', logo: 'text', pet: { detail: 4, framesPerSecond: 0, shading: 'soft', antialias: true } },
+  { id: 'neumorph', from: 2019, to: 2021, name: 'Neumorphism', summary: 'One soft colour for everything, with shapes pushed out of the page or pressed into it by light and shadow.', wikipedia: 'https://en.wikipedia.org/wiki/Neumorphism', logo: 'text', pet: { detail: 4, framesPerSecond: 0, shading: 'soft', antialias: true } },
   { id: 'glass', from: 2020, to: 2022, name: 'Glassmorphism', summary: 'Frosted, see-through panels floating over blurred blobs of colour.', wikipedia: 'https://en.wikipedia.org/wiki/Glassmorphism', logo: 'text', pet: { detail: 4, framesPerSecond: 0, shading: 'soft', antialias: true } },
   { id: 'neobrutal', from: 2023, to: Infinity, name: 'Neo-brutalism and bento', summary: 'Loud colour, thick black outlines, hard shadows and content packed into tiles.', logo: 'text', pet: { detail: 4, framesPerSecond: 0, shading: 'toon', antialias: true, outline: 3 } },
 ]

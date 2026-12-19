@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <!-- The film: clear in the middle, brightening to a thin rim. -->
+    <radialGradient id="film" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".62" stop-color="#fff" stop-opacity=".02"/>
+      <stop offset=".84" stop-color="#eaf8ff" stop-opacity=".12"/>
+      <stop offset=".94" stop-color="#fff" stop-opacity=".34"/>
+      <stop offset=".985" stop-color="#fff" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".1"/>
+    </radialGradient>
+    <!-- What the bubble mirrors: sky above, grass below. -->
+    <linearGradient id="world" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe6ff" stop-opacity=".3"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".72" stop-color="#b9f08a" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#8fdc55" stop-opacity=".34"/>
+    </linearGradient>
+    <radialGradient id="hollow" cx=".5" cy=".5" r=".5">
+      <stop offset=".55" stop-color="#000"/>
+      <stop offset="1" stop-color="#fff"/>
+    </radialGradient>
+    <mask id="edgeOnly"><circle cx="100" cy="100" r="96" fill="url(#hollow)"/></mask>
+    <!-- Thin-film colours running round the rim. -->
+    <linearGradient id="iris" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9bdc"/>
+      <stop offset=".22" stop-color="#ffe48a"/>
+      <stop offset=".42" stop-color="#9dffb8"/>
+      <stop offset=".62" stop-color="#8fd6ff"/>
+      <stop offset=".82" stop-color="#c9a4ff"/>
+      <stop offset="1" stop-color="#ff9bdc"/>
+    </linearGradient>
+    <linearGradient id="iris2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fe9ff"/>
+      <stop offset=".5" stop-color="#ffb0f0"/>
+      <stop offset="1" stop-color="#fff08a"/>
+    </linearGradient>
+    <filter id="b1" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="1.2"/></filter>
+    <filter id="b3" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="b5" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="5"/></filter>
+    <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+      <stop offset=".86" stop-color="#003a70" stop-opacity="0"/>
+      <stop offset=".97" stop-color="#003a70" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#003a70" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="100" cy="100" r="98" fill="url(#shadow)"/>
+  <circle cx="100" cy="100" r="96" fill="url(#film)"/>
+  <g mask="url(#edgeOnly)"><circle cx="100" cy="100" r="96" fill="url(#world)"/></g>
+  <circle cx="100" cy="100" r="91" fill="none" stroke="url(#iris)" stroke-width="7" opacity=".5" filter="url(#b3)"/>
+  <circle cx="100" cy="100" r="83" fill="none" stroke="url(#iris2)" stroke-width="5" opacity=".22" filter="url(#b5)"/>
+  <circle cx="100" cy="100" r="95.2" fill="none" stroke="#fff" stroke-width="1.1" opacity=".75"/>
+  <!-- The sun, mirrored on the near side, and again faintly on the far side. -->
+  <ellipse cx="62" cy="52" rx="27" ry="13" transform="rotate(-38 62 52)" fill="#fff" opacity=".8" filter="url(#b5)"/>
+  <ellipse cx="60" cy="50" rx="15" ry="6.5" transform="rotate(-38 60 50)" fill="#fff" opacity=".95" filter="url(#b1)"/>
+  <circle cx="41" cy="83" r="3.6" fill="#fff" opacity=".85" filter="url(#b1)"/>
+  <path d="M163 118 A 66 66 0 0 1 120 163" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55" filter="url(#b3)"/>
+  <path d="M150 140 A 60 60 0 0 1 136 152" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8" filter="url(#b1)"/>
+</svg>

@@ -6,11 +6,18 @@
     geocities  1995-2000  the original Truffle look: Times, GIFs, native widgets
     portal     2001-2004  fixed-width boxed layout, Verdana 11px, bevels
     web2       2005-2009  gloss, gradients, reflections, a Beta badge
-    skeuo      2010-2012  linen, paper, stitching, leather buttons
+    skeuo      2010-2012  linen, leather-bound notepad, metal knobs
     flat       2013-2015  one solid colour, thin type, ghost buttons
     material   2016-2019  gradient hero, elevated card, underlined fields
     glass      2020-2022  blurred colour, frosted panel
     neobrutal  2023-      thick outlines, hard shadows, bento tiles
+
+  Five more ran alongside those, and are styled at the end of this file:
+    flash      1999-2005  a small stage, pixel type, parts tweening in
+    aero       2004-2012  sky, grass, bubbles and shiny glass
+    grunge     2006-2010  stained paper, tape, stamps and handwriting
+    bootstrap  2011-2015  navbar, jumbotron, panel, blue buttons
+    neumorph   2019-2021  one soft colour, raised and pressed shapes
 
   The first two eras leave form controls to the browser (.App--native).
   From portal on (.App--styled) controls are drawn from the custom
@@ -1009,12 +1016,17 @@
 
 /* ====================================================================
    2010-2012  Skeuomorphism
-   Dark linen, a stitched paper card, an inset search well and a
-   leather button the colour of a truffle.
+   Every surface is a material. Dark linen; a notepad with a stitched
+   leather binding, torn stubs and ruled yellow paper; a stitched
+   leather button; brushed-metal knobs; and a wooden shelf for the pig
+   to walk along.
    ==================================================================== */
 
 .App--era-skeuo {
   --linen: #3d4047;
+  --shelf-wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='420'%3E %3Cfilter id='w' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E %3CfeTurbulence type='fractalNoise' baseFrequency='.0035 .11' numOctaves='4' seed='7' stitchTiles='stitch' result='g'/%3E %3CfeColorMatrix in='g' values='0.5 0 0 0 0.42 0.38 0 0 0 0.26 0.24 0 0 0 0.1 0 0 0 0 1' result='c'/%3E %3CfeTurbulence type='fractalNoise' baseFrequency='.02 .9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E %3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0 0 0 -.33' result='p'/%3E %3CfeMerge%3E%3CfeMergeNode in='c'/%3E%3CfeMergeNode in='p'/%3E%3C/feMerge%3E %3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  --leather: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E %3Cfilter id='l' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E %3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='11' stitchTiles='stitch'/%3E %3CfeDiffuseLighting surfaceScale='1.6' diffuseConstant='1.15' lighting-color='%238a5530'%3E%3CfeDistantLight azimuth='235' elevation='58'/%3E%3C/feDiffuseLighting%3E %3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E %3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E %3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .15 .9 0 0 0 -.36'/%3E%3C/filter%3E %3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
   --bg:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px),
@@ -1027,55 +1039,74 @@
   --link: #f0d7a8;
   --link-visited: #f0d7a8;
   --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --stitch: #c3b48f;
+  --stitch: rgba(255, 228, 180, 0.6);
+  --paper: #f8efba;
+  --paper-low: #f1e4a2;
+  --rule-line: rgba(140, 110, 50, 0.3);
+  --pad-x: 1.75rem;
 
-  --panel-bg: linear-gradient(#f8f3e6, #ebe3cf);
-  --panel-fg: #4a4030;
-  --panel-border: 1px solid #8f8467;
-  --panel-radius: 10px;
-  --panel-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.6), 0 10px 24px rgba(0, 0, 0, 0.45);
-  --panel-pad: 2rem 1.75rem 1.5rem;
+  --panel-bg: var(--paper);
+  --panel-fg: #4a3b1c;
+  --panel-border: 0;
+  --panel-radius: 8px 8px 3px 3px;
+  --panel-shadow:
+    0 1px 0 #d9cc8e, 0 2px 0 #fbf4c9, 0 3px 0 #d2c486, 0 4px 0 #f7eec0, 0 5px 0 #c9bb7c,
+    0 6px 3px rgba(0, 0, 0, 0.5), 0 22px 34px rgba(0, 0, 0, 0.55);
+  --panel-pad: 0 var(--pad-x) 1.5rem;
 
-  --btn-bg: linear-gradient(#fdfdfb, #d9d4c6);
+  --btn-bg: linear-gradient(#fefefd 0%, #ebe7dc 49%, #d9d3c4 50%, #e6e1d4 100%);
   --btn-fg: #4a4030;
-  --btn-border: 1px solid #8f8467;
+  --btn-border: 1px solid #6f6650;
   --btn-radius: 6px;
-  --btn-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.35);
-  --primary-bg: linear-gradient(#9a6340 0%, #7a4a2b 50%, #683c20 51%, #5a3219 100%);
-  --primary-fg: #fff;
-  --primary-border: 1px solid #3a1f0e;
-  --primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 3px rgba(0, 0, 0, 0.5);
-  --field-bg: #fff;
+  --btn-shadow: inset 0 1px 0 #fff, 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 3px rgba(0, 0, 0, 0.4);
+  --primary-bg: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.12) 51%, rgba(0, 0, 0, 0.28)), var(--leather) #7a4a2b;
+  --primary-fg: #fff2d8;
+  --primary-border: 1px solid #2c1608;
+  --primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 5px rgba(0, 0, 0, 0.5);
+  --field-bg: #fffdf4;
   --field-fg: #333;
-  --field-border: 1px solid #857b62;
+  --field-border: 1px solid #6f6238;
   --field-radius: 999px;
-  --field-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28), 0 1px 0 #fff;
-  --field-pad: 0.45em 1em;
-  --bar-bg: linear-gradient(#5a5e67, #3d4047);
-  --bar-fg: #e6e1d6;
-  --bar-border: 1px solid #1c1d21;
-  --focus: #f0d7a8;
+  --field-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 0 rgba(255, 255, 255, 0.85);
+  --field-pad: 0.5em 1.1em;
+  --bar-bg:
+    repeating-linear-gradient(90deg, var(--stitch) 0 7px, transparent 7px 12px) left 0 bottom 5px / 100% 1px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.22), transparent 45%, rgba(0, 0, 0, 0.3)),
+    var(--leather) #7a4a2b;
+  --bar-fg: #f6e6c6;
+  --bar-border: 1px solid #1d0e05;
+  --focus: #ffdf9e;
 }
 
 .App--era-skeuo.App--dark {
   --linen: #1f2024;
-  --stitch: #6d6046;
-  --panel-bg: linear-gradient(#4b4336, #38322a);
-  --panel-fg: #eadfc8;
-  --panel-border: 1px solid #1a1611;
-  --panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 1px 2px #000, 0 10px 24px rgba(0, 0, 0, 0.6);
-  --field-bg: #26221c;
-  --field-fg: #eadfc8;
-  --field-border: 1px solid #14110d;
-  --field-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.12);
-  --btn-bg: linear-gradient(#6a6052, #4a4238);
-  --btn-fg: #f3ead7;
-  --btn-border: 1px solid #1a1611;
-  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.6);
+  --leather: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E %3Cfilter id='l' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E %3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='11' stitchTiles='stitch'/%3E %3CfeDiffuseLighting surfaceScale='1.6' diffuseConstant='1.15' lighting-color='%233a322c'%3E%3CfeDistantLight azimuth='235' elevation='58'/%3E%3C/feDiffuseLighting%3E %3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
+  --stitch: rgba(230, 210, 170, 0.45);
+  --paper: #4a4130;
+  --paper-low: #3b3426;
+  --rule-line: rgba(0, 0, 0, 0.28);
+  --panel-fg: #f0e4c6;
+  --panel-shadow:
+    0 1px 0 #2c261b, 0 2px 0 #4f4634, 0 3px 0 #2a2419, 0 4px 0 #4a4130, 0 5px 0 #231e15,
+    0 6px 3px rgba(0, 0, 0, 0.7), 0 22px 34px rgba(0, 0, 0, 0.7);
+  --field-bg: #231f17;
+  --field-fg: #f0e4c6;
+  --field-border: 1px solid #14110b;
+  --field-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.14);
+  --btn-bg: linear-gradient(#7a7060 0%, #5c5446 49%, #4a4338 50%, #564e41 100%);
+  --btn-fg: #f6eedb;
+  --btn-border: 1px solid #14110b;
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 3px rgba(0, 0, 0, 0.6);
+  --primary-bg: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.12) 51%, rgba(0, 0, 0, 0.28)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E %3Cfilter id='l' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E %3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='11' stitchTiles='stitch'/%3E %3CfeDiffuseLighting surfaceScale='1.6' diffuseConstant='1.15' lighting-color='%238a5530'%3E%3CfeDistantLight azimuth='235' elevation='58'/%3E%3C/feDiffuseLighting%3E %3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E") #7a4a2b;
   --ok: #b7d98a;
   --error: #ff9a8a;
 }
 
+.App--era-skeuo .truffle-hero__head {
+  margin-bottom: 1.75rem;
+}
+
+/* Cream lettering embossed on the linen. */
 .App--era-skeuo .truffle-wordmark {
   font-family: Georgia, 'Times New Roman', serif;
   font-style: italic;
@@ -1083,35 +1114,97 @@
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.9), 0 2px 4px rgba(0, 0, 0, 0.6);
 }
 
+/* Engraved lettering: dark above, a catch of light below. */
 .App--era-skeuo .truffle-tagline {
-  margin-top: 0.5rem;
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.7);
+  margin: 0.6rem 0 0;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 230, 180, 0.12);
 }
 
+/* The notepad: ruled paper, with the edges of the pages below showing. */
 .App--era-skeuo .truffle-panel {
-  outline: 1px dashed var(--stitch);
-  outline-offset: -8px;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  background-image:
+    var(--paper-grain),
+    repeating-linear-gradient(transparent 0 1.74rem, var(--rule-line) 1.74rem calc(1.74rem + 1px)),
+    linear-gradient(var(--paper), var(--paper-low));
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 .App--era-skeuo.App--dark .truffle-panel {
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
 }
 
+/* The binding: pebbled leather, a seam stitched along each edge, and the
+   title embossed in it. */
+.App--era-skeuo .truffle-panel__title {
+  position: relative;
+  display: block;
+  margin: 0 calc(var(--pad-x) * -1) 1.9rem;
+  padding: 0.95rem 1rem;
+  background:
+    repeating-linear-gradient(90deg, var(--stitch) 0 7px, transparent 7px 12px) left 0 top 6px / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--stitch) 0 7px, transparent 7px 12px) left 0 bottom 6px / 100% 1px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.02) 40%, rgba(0, 0, 0, 0.32)),
+    var(--leather) #7a4a2b;
+  border: 1px solid #1d0e05;
+  border-radius: 8px 8px 0 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 5px rgba(0, 0, 0, 0.45);
+  color: #f6e2b8;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 220, 170, 0.2);
+}
+
+/* The stubs of the pages already torn out, caught under the binding. */
+.App--era-skeuo .truffle-panel__title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 7px;
+  margin-top: 1px;
+  background:
+    linear-gradient(135deg, var(--paper) 35%, transparent 36%) 0 0 / 9px 7px repeat-x,
+    linear-gradient(225deg, var(--paper) 35%, transparent 36%) 0 0 / 9px 7px repeat-x,
+    linear-gradient(rgba(0, 0, 0, 0.3), transparent);
+}
+
+.App--era-skeuo .truffle-input {
+  font-size: 1.05rem;
+}
+
 .App--era-skeuo .truffle-btn {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
-.App--era-skeuo.App--dark .truffle-btn,
-.App--era-skeuo .truffle-btn--primary {
+.App--era-skeuo.App--dark .truffle-btn {
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.55);
 }
 
-.App--era-skeuo .truffle-btn:active {
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+/* A leather tab with a seam sewn round it. */
+.App--era-skeuo .truffle-btn--primary {
+  padding: 0.55em 1.5em;
+  outline: 1px dashed var(--stitch);
+  outline-offset: -5px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.05rem;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.75);
 }
 
-/* .App--styled is repeated to outrank the shared caret rule. */
+.App--era-skeuo .truffle-btn:hover {
+  filter: brightness(1.07);
+}
+
+.App--era-skeuo .truffle-btn:active {
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.55);
+  filter: brightness(0.94);
+}
+
+/* The date pickers are ivory keys. .App--styled is repeated to outrank the
+   shared caret rule. */
 .App--styled.App--era-skeuo .truffle-select {
   background-color: transparent;
   background-image:
@@ -1131,50 +1224,168 @@
 }
 
 .App--era-skeuo .truffle-dates {
-  margin: 1rem 0;
+  margin: 1.1rem 0;
 }
 
+/* Written on the pad in felt-tip, as the notes app of the day had it. */
 .App--era-skeuo .truffle-note {
   margin: 0;
+  font-family: 'Marker Felt', 'Noteworthy', 'Bradley Hand', 'Segoe Print', 'Comic Sans MS', cursive;
+  font-size: 1.05rem;
+  line-height: 1.74rem;
+  opacity: 0.9;
 }
 
+.App--era-skeuo .truffle-note small {
+  font-size: inherit;
+}
+
+.App--era-skeuo .truffle-error {
+  margin: 0.6rem 0 0;
+  font-weight: 700;
+}
+
+/* Two brushed-metal knobs. */
 .App--era-skeuo .truffle-tools {
-  margin-top: 1.25rem;
+  gap: 0.9rem;
+  margin-top: 1.6rem;
 }
 
+.App--era-skeuo .truffle-tools .truffle-btn {
+  width: 2.9rem;
+  height: 2.9rem;
+  padding: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 58%, rgba(0, 0, 0, 0.18) 60%, transparent 64%),
+    conic-gradient(#f4f4f2, #9d9d9a 12%, #efefec 25%, #8a8a87 37%, #f4f4f2 50%, #9d9d9a 62%, #efefec 75%, #8a8a87 87%, #f4f4f2);
+  border: 1px solid #3c3c3a;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 3px rgba(0, 0, 0, 0.35), 0 1px 0 4px rgba(255, 235, 200, 0.16), 0 5px 7px rgba(0, 0, 0, 0.6);
+  color: #3a3a38;
+}
+
+.App--era-skeuo .truffle-tools .truffle-icon {
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.8));
+}
+
+/* A shelf, as in the bookshelf apps: the top face catches the lamp, the
+   front edge is in shade, and it throws a shadow down the wall. */
 .App--era-skeuo .truffle-rule {
-  border-top: 1px solid rgba(0, 0, 0, 0.6);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  height: 18px;
+  margin: 1.5rem -1.25rem 1.6rem;
+  border: 0;
+  border-radius: 2px;
+  background:
+    linear-gradient(rgba(255, 240, 210, 0.5), rgba(255, 240, 210, 0.12) 30%, rgba(0, 0, 0, 0.3) 34%, rgba(0, 0, 0, 0.5)),
+    var(--shelf-wood) #a8783f;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 230, 0.6), 0 1px 0 rgba(0, 0, 0, 0.8), 0 12px 16px rgba(0, 0, 0, 0.6);
   opacity: 1;
+}
+
+.App--era-skeuo.App--dark .truffle-rule {
+  filter: brightness(0.6);
 }
 
 .App--era-skeuo .truffle-footer {
   gap: 1rem;
   font-size: 0.9rem;
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 230, 180, 0.1);
 }
 
-.App--era-skeuo .truffle-footer__badge {
-  width: 64px;
-  height: 64px;
-  border-radius: 14px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 6px rgba(0, 0, 0, 0.6);
+/* The maker's mark as a home-screen icon: rounded square, gloss across the top. */
+.App.App--era-skeuo .truffle-footer__badge.truffle-footer__badge--still {
+  box-sizing: border-box;
+  width: 60px;
+  padding: 7px;
+  border-radius: 13px;
+  background:
+    radial-gradient(ellipse 130% 70% at 50% -18%, rgba(255, 255, 255, 0.85) 0 62%, transparent 63%),
+    linear-gradient(#f3efe6, #cfc8b8);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.65);
 }
 
+.App.App--era-skeuo.App--dark .truffle-footer__badge.truffle-footer__badge--still {
+  background:
+    radial-gradient(ellipse 130% 70% at 50% -18%, rgba(255, 255, 255, 0.24) 0 62%, transparent 63%),
+    linear-gradient(#4a4338, #231f18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px #000, 0 3px 6px rgba(0, 0, 0, 0.8);
+}
+
+/* The loading card is a sheet from the same pad. */
 .App--era-skeuo .truffle-loading {
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  background-image: var(--paper-grain), linear-gradient(var(--paper), var(--paper-low));
+  border-radius: 3px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
+.App--era-skeuo.App--dark .truffle-loading {
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* A glass tube filling with something glossy. */
 .App--era-skeuo .truffle-loading__bar {
-  height: 1.1rem;
-  border: 1px solid #857b62;
+  height: 1.25rem;
+  padding: 2px;
+  border: 1px solid #5c5030;
   border-radius: 999px;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(#b9b08c, #e9e1bd);
+  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .App--era-skeuo .truffle-loading__bar-fill {
-  background: var(--primary-bg);
   border-radius: 999px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.12) 48%, transparent 50%, rgba(0, 0, 0, 0.18)),
+    repeating-linear-gradient(115deg, #a9642f 0 10px, #8a4d20 10px 20px);
+  box-shadow: inset 0 0 0 1px rgba(60, 25, 5, 0.6);
+}
+
+.App--era-skeuo .truffle-topbar {
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
+}
+
+.App--era-skeuo .truffle-pig-bubble {
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+}
+
+@media (max-width: 767px) {
+  .App--era-skeuo {
+    --pad-x: 1.1rem;
+  }
+
+  /* --panel-pad has several values here, so the shared phone rule cannot use it. */
+  .App.App--era-skeuo.App--landing .truffle-panel {
+    padding: 0 var(--pad-x) 1rem;
+  }
+
+  .App--era-skeuo.App--landing .truffle-wordmark {
+    font-size: 3.2rem;
+  }
+
+  .App--era-skeuo.App--landing .truffle-panel__title {
+    margin-bottom: 1.3rem;
+    padding: 0.65rem 1rem;
+    font-size: 1rem;
+  }
+
+  .App--era-skeuo.App--landing .truffle-dates {
+    margin: 0.8rem 0 0;
+  }
+
+  .App--era-skeuo.App--landing .truffle-tools {
+    margin-top: 1.1rem;
+  }
+
+  .App--era-skeuo.App--landing .truffle-tools .truffle-btn {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+
+  .App--era-skeuo.App--landing .truffle-rule {
+    height: 14px;
+    margin: 0 -0.5rem 1.1rem;
+  }
 }
 
 /* ====================================================================
@@ -2163,8 +2374,8 @@
   --menu-border: 1px solid #857b62;
   --menu-radius: 8px;
   --menu-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
-  --menu-active-bg: linear-gradient(#9a6340, #683c20);
-  --menu-active-fg: #fff;
+  --menu-active-bg: linear-gradient(rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.25)), var(--leather) #7a4a2b;
+  --menu-active-fg: #fff2d8;
 }
 
 .App--era-skeuo.App--dark {
@@ -2326,10 +2537,10 @@
   -webkit-box-reflect: below -8px linear-gradient(transparent 68%, rgba(255, 255, 255, 0.28));
 }
 
-/* Skeuomorphism: a lit object casting a real shadow on the linen. */
+/* Skeuomorphism: a lit object casting a real shadow on the shelf. */
 .App--era-skeuo {
   --pet-rendering: auto;
-  --pet-filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.65));
+  --pet-filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.7));
 }
 
 /* Flat: unlit colour, nothing else. */
@@ -2523,5 +2734,1427 @@
 
   .App.App--landing .truffle-tools {
     margin-top: 0.45rem;
+  }
+}
+
+/* ====================================================================
+   Looks that ran alongside the main line
+   Five eras that overlapped the ones above. Each section below is
+   complete in itself: page, controls, suggestions menu, pet and phone
+   adjustments. They come last so their properties are the ones in force.
+   ==================================================================== */
+
+/* ====================================================================
+   1999-2005  Flash sites
+   A small stage in the middle of a dark screen. Tiny uppercase pixel
+   type, one hot accent colour, a hairline preloader, and every part
+   tweening into place when the movie starts.
+   ==================================================================== */
+
+.App--era-flash {
+  --bg: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px) #26292d;
+  --fg: #3d444b;
+  --ok: #ff6a00;
+  --error: #d4001a;
+  --accent: #ff6a00;
+  --link: #c84f00;
+  --link-visited: #c84f00;
+  --font: Verdana, Geneva, Tahoma, sans-serif;
+  --stage-bg: linear-gradient(#f6f7f8, #d5d9dd);
+  --stage-edge: #0b0c0d;
+  --hair: rgba(0, 0, 0, 0.28);
+
+  --panel-bg: rgba(255, 255, 255, 0.45);
+  --panel-fg: inherit;
+  --panel-border: 1px solid var(--hair);
+  --panel-radius: 0;
+  --panel-pad: 0 14px 12px;
+
+  --btn-bg: linear-gradient(#fff, #d9dde1);
+  --btn-fg: #3d444b;
+  --btn-border: 1px solid #7d858d;
+  --btn-radius: 999px;
+  --btn-pad: 3px 12px;
+  --primary-bg: linear-gradient(#ff9a3d, #ff6a00 55%, #e04e00);
+  --primary-fg: #fff;
+  --primary-border: 1px solid #a83a00;
+  --field-bg: #fff;
+  --field-fg: #23272b;
+  --field-border: 1px solid #7d858d;
+  --field-radius: 0;
+  --field-pad: 3px 6px;
+  --bar-bg: linear-gradient(#f6f7f8, #d5d9dd);
+  --bar-fg: #3d444b;
+  --bar-border: 2px solid var(--accent);
+
+  --menu-fg: #23272b;
+  --menu-border: 1px solid #7d858d;
+  --menu-radius: 0;
+  --menu-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --menu-active-bg: #ff6a00;
+  --menu-active-fg: #fff;
+
+  --pet-rendering: auto;
+
+  font-size: 11px;
+}
+
+.App--era-flash.App--dark {
+  --bg: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px) #000;
+  --fg: #b9c0c7;
+  --error: #ff5a6a;
+  --link: #ff8f3d;
+  --link-visited: #ff8f3d;
+  --stage-bg: linear-gradient(#22262a, #0f1113);
+  --stage-edge: #3a4046;
+  --hair: rgba(255, 255, 255, 0.2);
+  --panel-bg: rgba(0, 0, 0, 0.35);
+  --btn-bg: linear-gradient(#3a4046, #1c1f22);
+  --btn-fg: #dfe4e8;
+  --btn-border: 1px solid #5a626a;
+  --field-bg: #0b0c0d;
+  --field-fg: #e8ecef;
+  --field-border: 1px solid #5a626a;
+  --bar-bg: linear-gradient(#22262a, #0f1113);
+  --bar-fg: #b9c0c7;
+  --menu-bg: #0b0c0d;
+  --menu-fg: #e8ecef;
+  --menu-border: 1px solid #5a626a;
+}
+
+/* The stage: fixed size, hard edge, a hazard stripe along the top. */
+.App--era-flash .truffle-shell {
+  max-width: 620px;
+  padding: 22px 26px 16px;
+  background:
+    repeating-linear-gradient(135deg, var(--accent) 0 6px, transparent 6px 12px) top / 100% 5px no-repeat,
+    var(--stage-bg);
+  border: 1px solid var(--stage-edge);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 18px 50px rgba(0, 0, 0, 0.6);
+}
+
+.App--era-flash .truffle-hero__head {
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.App--era-flash .truffle-wordmark {
+  font-family: 'Arial Black', Impact, 'Helvetica Neue', Arial, sans-serif;
+  font-size: clamp(2.6rem, 10vw, 3.6rem);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  text-transform: lowercase;
+  color: var(--accent);
+}
+
+.App--era-flash .truffle-tagline,
+.App--era-flash .truffle-panel__title,
+.App--era-flash .truffle-btn,
+.App--era-flash .truffle-loading__eyebrow,
+.App--era-flash .truffle-loading__step,
+.App--era-flash .truffle-topbar__brand-copy {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.App--era-flash .truffle-tagline {
+  margin: 6px 0 0;
+  font-size: 9px;
+}
+
+.App--era-flash .truffle-tagline::before {
+  content: ':: ';
+  content: ':: ' / '';
+  color: var(--accent);
+}
+
+.App--era-flash .truffle-panel {
+  text-align: left;
+}
+
+/* The section label: small caps on a hairline, with a square bullet. */
+.App--era-flash .truffle-panel__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 -14px 12px;
+  padding: 5px 14px;
+  border-bottom: 1px solid var(--hair);
+  font-size: 9px;
+  font-weight: bold;
+}
+
+.App--era-flash .truffle-panel__title::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+}
+
+.App--era-flash .truffle-search,
+.App--era-flash .truffle-dates {
+  justify-content: flex-start;
+}
+
+.App--era-flash .truffle-btn {
+  font-size: 9px;
+  font-weight: bold;
+  transition: box-shadow 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+/* The rollover every Flash button had. */
+.App--era-flash .truffle-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.App--era-flash .truffle-btn--primary {
+  padding: 4px 16px;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.App--era-flash .truffle-note {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.App--era-flash .truffle-error {
+  margin: 8px 0 0;
+}
+
+.App--era-flash .truffle-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.App--era-flash .truffle-rule {
+  border-top-color: var(--hair);
+  opacity: 1;
+  margin: 14px 0 10px;
+}
+
+.App--era-flash .truffle-footer {
+  gap: 12px;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.App--era-flash .truffle-footer__badge.truffle-footer__badge--still {
+  width: 40px;
+}
+
+/* The preloader: a hairline bar, and nothing else on a bare stage. */
+.App--era-flash .truffle-loading {
+  background: var(--stage-bg);
+  border: 1px solid var(--stage-edge);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 18px 50px rgba(0, 0, 0, 0.6);
+}
+
+.App--era-flash .truffle-loading__title {
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.App--era-flash .truffle-loading__bar {
+  height: 5px;
+  padding: 1px;
+  border: 1px solid currentColor;
+  background: none;
+}
+
+.App--era-flash .truffle-loading__step {
+  font-size: 8px;
+  border-top-width: 1px;
+}
+
+.App--era-flash .truffle-pig-bubble {
+  font-style: normal;
+  font-size: 10px;
+}
+
+/* The intro: each part of the stage tweens in, one after another. */
+@keyframes truffle-flash-tween {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+
+@keyframes truffle-flash-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .App--era-flash .truffle-shell,
+  .App--era-flash .truffle-loading {
+    animation: truffle-flash-fade 500ms ease-out both;
+  }
+
+  .App--era-flash .truffle-hero__head,
+  .App--era-flash .truffle-panel,
+  .App--era-flash .truffle-tools,
+  .App--era-flash .truffle-footer {
+    animation: truffle-flash-tween 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .App--era-flash .truffle-hero__head {
+    animation-delay: 250ms;
+  }
+
+  .App--era-flash .truffle-panel {
+    animation-delay: 450ms;
+  }
+
+  .App--era-flash .truffle-tools {
+    animation-delay: 650ms;
+  }
+
+  .App--era-flash .truffle-footer {
+    animation-delay: 800ms;
+  }
+}
+
+@media (max-width: 767px) {
+  .App--era-flash .truffle-shell {
+    padding: 16px 14px 12px;
+  }
+
+  .App--era-flash.App--landing .truffle-wordmark {
+    font-size: 2.6rem;
+  }
+
+  /* --panel-pad has several values here, so the shared phone rule cannot use it. */
+  .App--era-flash.App--landing .truffle-panel {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .App--era-flash.App--landing .truffle-footer {
+    font-size: 9px;
+  }
+}
+
+/* ====================================================================
+   2004-2012  Frutiger Aero
+   A photographic blue sky over a grassy hill, soap bubbles in the air,
+   and glass panels with a hard shine across the top half. At night,
+   the aurora.
+   ==================================================================== */
+
+.App--era-aero {
+  /* The scene and the bubble are drawings in src/Assets: noise-textured
+     grass, lit clouds, and a soap film with its colours and reflections. */
+  --bubble: url('./Assets/aero-bubble.svg');
+  --bg:
+    var(--bubble) 9% 19% / 104px no-repeat,
+    var(--bubble) 90% 11% / 58px no-repeat,
+    var(--bubble) 84% 60% / 152px no-repeat,
+    var(--bubble) 19% 72% / 44px no-repeat,
+    var(--bubble) 70% 30% / 26px no-repeat,
+    var(--bubble) 31% 8% / 34px no-repeat,
+    url('./Assets/aero-day.svg') center bottom / cover no-repeat #6cc7f5;
+  --fg: #0c3557;
+  --ok: #2f7d00;
+  --error: #c2182b;
+  --accent: #1583d8;
+  --link: #07508c;
+  --link-visited: #07508c;
+  --font: 'Segoe UI', Frutiger, 'Frutiger Linotype', 'Myriad Pro', 'Lucida Grande', 'Helvetica Neue', Arial, sans-serif;
+  --shine: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.5) 49%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.4));
+  --glass-line: rgba(255, 255, 255, 0.9);
+
+  --panel-bg: var(--shine);
+  --panel-fg: #0c3557;
+  --panel-border: 1px solid var(--glass-line);
+  --panel-radius: 14px;
+  --panel-shadow: 0 10px 30px rgba(0, 60, 120, 0.35), inset 0 1px 0 #fff;
+  --panel-pad: 1.5rem;
+
+  --btn-bg: linear-gradient(#fff, #e3f1fb 49%, #c5e0f3 50%, #e6f4fd);
+  --btn-fg: #0c3557;
+  --btn-border: 1px solid #6aa3cc;
+  --btn-radius: 999px;
+  --btn-shadow: 0 1px 3px rgba(0, 50, 100, 0.3), inset 0 1px 0 #fff;
+  --btn-pad: 0.45em 1.1em;
+  --primary-bg: linear-gradient(#b9e6ff, #55b6f0 49%, #1487de 50%, #62ccff);
+  --primary-fg: #fff;
+  --primary-border: 1px solid #0b62a8;
+  --primary-shadow: 0 2px 6px rgba(0, 70, 140, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --field-bg: #fff;
+  --field-fg: #0c3557;
+  --field-border: 1px solid #6aa3cc;
+  --field-radius: 6px;
+  --field-shadow: inset 0 2px 4px rgba(0, 50, 100, 0.22);
+  --bar-bg: linear-gradient(#e9f6ff, #bfe1f7 49%, #9fd0f0 50%, #c9e8fa);
+  --bar-fg: #0c3557;
+  --bar-border: 1px solid #6aa3cc;
+
+  --menu-fg: #0c3557;
+  --menu-border: 1px solid #6aa3cc;
+  --menu-radius: 8px;
+  --menu-shadow: 0 8px 22px rgba(0, 60, 120, 0.35);
+  --menu-active-bg: linear-gradient(#b9e6ff, #7cc8f5);
+  --menu-active-fg: #0c3557;
+
+  --pet-rendering: auto;
+  --pet-filter: drop-shadow(0 6px 6px rgba(0, 50, 100, 0.35));
+}
+
+.App--era-aero.App--dark {
+  --bg:
+    var(--bubble) 9% 19% / 104px no-repeat,
+    var(--bubble) 90% 11% / 58px no-repeat,
+    var(--bubble) 84% 60% / 152px no-repeat,
+    var(--bubble) 19% 72% / 44px no-repeat,
+    var(--bubble) 70% 30% / 26px no-repeat,
+    url('./Assets/aero-night.svg') center bottom / cover no-repeat #05344d;
+  --fg: #e4f5ff;
+  --ok: #9be86a;
+  --error: #ff8f9c;
+  --link: #9bdcff;
+  --link-visited: #9bdcff;
+  --shine: linear-gradient(rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1) 49%, rgba(0, 20, 40, 0.35) 50%, rgba(0, 30, 50, 0.3));
+  --glass-line: rgba(255, 255, 255, 0.4);
+  --panel-fg: #e4f5ff;
+  --panel-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --btn-bg: linear-gradient(#4f7c9c, #2c5878 49%, #163f5e 50%, #2a5f85);
+  --btn-fg: #fff;
+  --btn-border: 1px solid #0a2a40;
+  --btn-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  --field-bg: rgba(2, 20, 35, 0.75);
+  --field-fg: #e4f5ff;
+  --field-border: 1px solid #5d93b5;
+  --field-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+  --bar-bg: linear-gradient(#3b6787, #1f4a69 49%, #0f3552 50%, #1d4e70);
+  --bar-fg: #e4f5ff;
+  --bar-border: 1px solid #0a2a40;
+  --menu-bg: #06283d;
+  --menu-fg: #e4f5ff;
+  --menu-active-bg: linear-gradient(#2a6f9c, #1a5580);
+  --menu-active-fg: #fff;
+}
+
+.App--era-aero .truffle-hero__head {
+  margin-bottom: 1.5rem;
+}
+
+.App--era-aero .truffle-wordmark {
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-shadow: 0 0 18px rgba(0, 90, 180, 0.75), 0 2px 3px rgba(0, 50, 110, 0.6);
+}
+
+/* In the preview bar the logo sits on pale glass, not on the sky. */
+.App--era-aero.App--light .truffle-topbar .truffle-wordmark {
+  color: #07508c;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.App--era-aero .truffle-tagline {
+  margin: 0.6rem 0 0;
+  font-size: 1.15rem;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 50, 110, 0.75);
+}
+
+.App--era-aero .truffle-panel {
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+}
+
+.App--era-aero .truffle-input {
+  font-size: 1.1rem;
+}
+
+.App--era-aero .truffle-btn--primary {
+  font-size: 1.1rem;
+  padding: 0.4em 1.5em;
+  text-shadow: 0 -1px 1px rgba(0, 50, 110, 0.6);
+}
+
+.App--era-aero .truffle-btn:hover {
+  filter: brightness(1.08);
+}
+
+.App--era-aero .truffle-dates {
+  margin: 1rem 0;
+}
+
+.App--era-aero .truffle-note {
+  margin: 0;
+  opacity: 0.9;
+}
+
+.App--era-aero .truffle-error {
+  margin: 0.75rem 0 0;
+  font-weight: 600;
+}
+
+.App--era-aero .truffle-tools {
+  margin-top: 1rem;
+}
+
+/* The pig walks along the top edge of a glass footer. */
+.App--era-aero .truffle-rule {
+  border: 0;
+  margin: 0;
+}
+
+.App--era-aero .truffle-pig-perch {
+  margin-top: 1.25rem;
+  margin-bottom: 0;
+}
+
+.App--era-aero:not(:has(.truffle-pig-perch)) .truffle-footer {
+  margin-top: 1.5rem;
+}
+
+.App--era-aero .truffle-footer {
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--shine);
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 60, 120, 0.3);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+  font-size: 0.9rem;
+}
+
+/* Over the grass the glass is milkier, so the small print stays readable. */
+.App--era-aero.App--light .truffle-footer {
+  background: linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.68) 49%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0.66));
+}
+
+.App--era-aero.App--dark .truffle-footer {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.App--era-aero .truffle-loading {
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+}
+
+.App--era-aero .truffle-loading__bar {
+  height: 1.1rem;
+  border: 1px solid #6aa3cc;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 2px 3px rgba(0, 50, 100, 0.25);
+}
+
+/* The green that every progress bar of the day was filled with. */
+.App--era-aero .truffle-loading__bar-fill {
+  background: linear-gradient(#c9f59a, #6fd12a 49%, #3fae06 50%, #7fdc3c);
+  border-radius: 999px;
+}
+
+@media (max-width: 767px) {
+  .App--era-aero.App--landing .truffle-wordmark {
+    font-size: 3.2rem;
+  }
+
+  .App--era-aero.App--landing .truffle-panel {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .App--era-aero.App--landing .truffle-dates {
+    margin: 0.6rem 0 0;
+  }
+
+  .App--era-aero.App--landing .truffle-footer {
+    padding: 0.45rem 0.8rem;
+    font-size: 0.75rem;
+  }
+
+  .App--era-aero.App--landing .truffle-pig-perch {
+    margin-top: 0.25rem;
+  }
+}
+
+/* ====================================================================
+   2006-2010  Grunge and hand-made
+   Stained paper, a note held down with masking tape, a rubber-stamped
+   logo, handwriting and wobbly pen lines. The pets are paper cut-outs.
+   ==================================================================== */
+
+.App--era-grunge {
+  /* Speckled grain, and a worn-away mask for stamped ink. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .15 0 0 0 0 .08 1.1 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --worn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .6' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 0 0 0 4.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --wobble: 255px 14px 225px 14px / 14px 225px 14px 255px;
+  --hand: 'Bradley Hand', 'Segoe Print', 'Marker Felt', 'Comic Sans MS', cursive;
+  --stamp: Impact, Haettenschweiler, 'Arial Narrow Bold', 'Arial Black', sans-serif;
+  --ink: #33281c;
+  --paper: #f5efdf;
+
+  --bg:
+    var(--grain),
+    radial-gradient(ellipse 30% 18% at 14% 12%, rgba(110, 70, 25, 0.28), transparent 70%),
+    radial-gradient(ellipse 22% 26% at 90% 78%, rgba(110, 70, 25, 0.24), transparent 70%),
+    radial-gradient(ellipse at center, transparent 45%, rgba(60, 35, 10, 0.38)) #cfc09d;
+  --fg: var(--ink);
+  --ok: #4a6b1f;
+  --error: #a3200f;
+  --accent: #a3321a;
+  --link: #7d2412;
+  --link-visited: #5c3a2a;
+  --font: Georgia, 'Times New Roman', serif;
+
+  --panel-bg: var(--paper);
+  --panel-fg: var(--ink);
+  --panel-border: 0;
+  --panel-radius: 2px;
+  --panel-shadow: 2px 4px 10px rgba(40, 25, 5, 0.45);
+  --panel-pad: 2rem 1.5rem 1.25rem;
+
+  --btn-bg: #e6dcc2;
+  --btn-fg: var(--ink);
+  --btn-border: 2px solid var(--ink);
+  --btn-radius: var(--wobble);
+  --btn-pad: 0.4em 0.9em;
+  --primary-bg: var(--accent);
+  --primary-fg: #f8f1de;
+  --primary-border: 2px solid var(--ink);
+  --field-bg: #fffaf0;
+  --field-fg: var(--ink);
+  --field-border: 2px solid var(--ink);
+  --field-radius: var(--wobble);
+  --bar-bg: var(--grain), #e6dcc2;
+  --bar-fg: var(--ink);
+  --bar-border: 3px double var(--ink);
+
+  --menu-bg: #fffaf0;
+  --menu-fg: var(--ink);
+  --menu-border: 2px solid var(--ink);
+  --menu-radius: 4px;
+  --menu-shadow: 3px 4px 0 rgba(40, 25, 5, 0.35);
+  --menu-active-bg: #f3dc6b;
+  --menu-active-fg: var(--ink);
+
+  /* Cut out of paper with scissors: a white edge, then a shadow. */
+  --pet-rendering: auto;
+  --pet-filter: drop-shadow(2px 0 0 #fffaf0) drop-shadow(-2px 0 0 #fffaf0) drop-shadow(0 2px 0 #fffaf0) drop-shadow(0 -2px 0 #fffaf0) drop-shadow(2px 3px 2px rgba(40, 25, 5, 0.5));
+}
+
+.App--era-grunge.App--dark {
+  --ink: #efe6d2;
+  --paper: #2e2720;
+  --bg:
+    var(--grain),
+    radial-gradient(ellipse 30% 18% at 14% 12%, rgba(160, 120, 70, 0.14), transparent 70%),
+    radial-gradient(ellipse 22% 26% at 90% 78%, rgba(160, 120, 70, 0.12), transparent 70%),
+    radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.6)) #1a1612;
+  --ok: #b7cf7c;
+  --error: #ff8d7a;
+  --accent: #c4472b;
+  --link: #f0a48f;
+  --link-visited: #d4b3a6;
+  --panel-shadow: 2px 4px 10px rgba(0, 0, 0, 0.7);
+  --btn-bg: #40372c;
+  --field-bg: #1f1a15;
+  --bar-bg: var(--grain), #2e2720;
+  --menu-bg: #2e2720;
+  --menu-shadow: 3px 4px 0 rgba(0, 0, 0, 0.6);
+  --menu-active-fg: #33281c;
+}
+
+.App--era-grunge .truffle-hero__head {
+  margin-bottom: 1.75rem;
+}
+
+/* Rubber-stamped: boxed, crooked, and the ink has not taken everywhere. */
+.App--era-grunge .truffle-wordmark {
+  padding: 0.08em 0.3em 0.02em;
+  border: 0.07em solid currentColor;
+  border-radius: 0.12em;
+  font-family: var(--stamp);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  transform: rotate(-4deg);
+  -webkit-mask-image: var(--worn);
+  mask-image: var(--worn);
+}
+
+.App--era-grunge.App--dark .truffle-wordmark {
+  color: #e0654a;
+}
+
+.App--era-grunge .truffle-topbar .truffle-wordmark {
+  transform: rotate(-3deg);
+}
+
+.App--era-grunge .truffle-tagline {
+  margin: 1.1rem 0 0;
+  font-family: var(--hand);
+  font-size: 1.35rem;
+}
+
+/* A note torn from a pad, taped down a little crooked. */
+.App--era-grunge .truffle-panel {
+  transform: rotate(-0.7deg);
+  background-image: repeating-linear-gradient(transparent 0 1.9rem, rgba(70, 110, 160, 0.16) 1.9rem calc(1.9rem + 1px));
+}
+
+.App--era-grunge .truffle-panel::before,
+.App--era-grunge .truffle-panel::after {
+  content: '';
+  position: absolute;
+  top: -0.7rem;
+  width: 6.5rem;
+  height: 1.5rem;
+  background: rgba(238, 222, 160, 0.75);
+  box-shadow: 0 1px 2px rgba(40, 25, 5, 0.3);
+}
+
+.App--era-grunge .truffle-panel::before {
+  left: -1.6rem;
+  transform: rotate(-32deg);
+}
+
+.App--era-grunge .truffle-panel::after {
+  right: -1.6rem;
+  transform: rotate(28deg);
+}
+
+.App--era-grunge.App--dark .truffle-panel::before,
+.App--era-grunge.App--dark .truffle-panel::after {
+  background: rgba(214, 196, 130, 0.5);
+}
+
+.App--era-grunge .truffle-input {
+  font-size: 1.1rem;
+}
+
+.App--era-grunge .truffle-btn {
+  font-family: var(--hand);
+  font-weight: 700;
+}
+
+.App--era-grunge .truffle-btn:hover {
+  transform: rotate(-2deg);
+}
+
+.App--era-grunge .truffle-btn--primary {
+  padding: 0.3em 1.1em;
+  font-family: var(--stamp);
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.App--era-grunge .truffle-dates {
+  margin: 1rem 0;
+}
+
+/* A yellow sticky note, in pen. */
+.App--era-grunge .truffle-note {
+  margin: 0 auto;
+  max-width: 30rem;
+  padding: 0.7rem 0.9rem;
+  background: #f3dc6b;
+  color: #33281c;
+  box-shadow: 1px 3px 5px rgba(40, 25, 5, 0.35);
+  font-family: var(--hand);
+  font-size: 1.05rem;
+  line-height: 1.35;
+  opacity: 1;
+  transform: rotate(1.2deg);
+}
+
+.App--era-grunge .truffle-error {
+  margin: 1rem 0 0;
+  font-family: var(--hand);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.App--era-grunge .truffle-tools {
+  margin-top: 1.25rem;
+}
+
+/* A line ruled by hand with a marker. */
+.App--era-grunge .truffle-rule {
+  height: 5px;
+  border: 0;
+  border-radius: var(--wobble);
+  background: var(--ink);
+  opacity: 0.85;
+  margin: 1.5rem 0 1rem;
+}
+
+.App--era-grunge .truffle-footer {
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.App--era-grunge .truffle-loading {
+  border-radius: 2px;
+}
+
+.App--era-grunge .truffle-loading__eyebrow,
+.App--era-grunge .truffle-loading__detail {
+  font-family: var(--hand);
+  font-size: 1.1rem;
+}
+
+.App--era-grunge .truffle-loading__title {
+  font-family: var(--stamp);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.App--era-grunge .truffle-loading__bar {
+  height: 1.2rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--wobble);
+  background: none;
+}
+
+/* Filled in with a felt-tip, stroke by stroke. */
+.App--era-grunge .truffle-loading__bar-fill {
+  background: repeating-linear-gradient(115deg, var(--accent) 0 5px, transparent 5px 7px);
+}
+
+.App--era-grunge .truffle-pig-bubble {
+  font-family: var(--hand);
+  font-style: normal;
+  font-size: 1.05rem;
+}
+
+@media (max-width: 767px) {
+  .App--era-grunge.App--landing .truffle-wordmark {
+    font-size: 3rem;
+  }
+
+  .App--era-grunge.App--landing .truffle-tagline {
+    margin-top: 0.7rem;
+    font-size: 1.15rem;
+  }
+
+  .App--era-grunge.App--landing .truffle-hero__head {
+    margin-bottom: 1.6rem;
+  }
+
+  /* --panel-pad has several values here, so the shared phone rule cannot use it. */
+  .App--era-grunge.App--landing .truffle-panel {
+    padding: 1.5rem 1.1rem 1rem;
+  }
+
+  .App--era-grunge .truffle-panel::before,
+  .App--era-grunge .truffle-panel::after {
+    width: 4.5rem;
+    height: 1.2rem;
+  }
+
+  .App--era-grunge.App--landing .truffle-dates {
+    margin: 0.7rem 0 0;
+  }
+
+  .App--era-grunge .truffle-panel::before {
+    left: -1.2rem;
+  }
+
+  .App--era-grunge .truffle-panel::after {
+    right: -1.2rem;
+  }
+}
+
+/* ====================================================================
+   2011-2015  Bootstrap
+   The framework's own defaults, untouched: a dark bar fixed to the top,
+   a grey welcome box, a panel with a heading strip, blue buttons, a
+   pale blue notice and a striped progress bar. At night, the dark
+   theme everyone swapped in.
+   ==================================================================== */
+
+.App--era-bootstrap {
+  --bg: #fff;
+  --fg: #333;
+  --ok: #3c763d;
+  --error: #a94442;
+  --accent: #337ab7;
+  --link: #337ab7;
+  --link-visited: #337ab7;
+  --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --well: #eee;
+  --heading-bg: #f5f5f5;
+  --line: #ddd;
+  --notice-bg: #d9edf7;
+  --notice-fg: #31708f;
+  --notice-line: #bce8f1;
+  --alert-bg: #f2dede;
+  --alert-line: #ebccd1;
+  --nav-bg: #222;
+  --nav-line: #080808;
+  --nav-fg: #9d9d9d;
+
+  --panel-bg: #fff;
+  --panel-fg: #333;
+  --panel-border: 1px solid var(--line);
+  --panel-radius: 4px;
+  --panel-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+  --panel-pad: 0 15px 15px;
+
+  --btn-bg: #fff;
+  --btn-fg: #333;
+  --btn-border: 1px solid #ccc;
+  --btn-radius: 4px;
+  --btn-pad: 6px 12px;
+  --primary-bg: #337ab7;
+  --primary-fg: #fff;
+  --primary-border: 1px solid #2e6da4;
+  --field-bg: #fff;
+  --field-fg: #555;
+  --field-border: 1px solid #ccc;
+  --field-radius: 4px;
+  --field-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+  --field-pad: 6px 12px;
+  --bar-bg: var(--nav-bg);
+  --bar-fg: #ddd;
+  --bar-border: 1px solid var(--nav-line);
+
+  --menu-fg: #333;
+  --menu-border: 1px solid rgba(0, 0, 0, 0.15);
+  --menu-radius: 4px;
+  --menu-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+  --menu-active-bg: #337ab7;
+  --menu-active-fg: #fff;
+
+  --pet-rendering: auto;
+
+  font-size: 14px;
+  line-height: 1.43;
+}
+
+.App--era-bootstrap.App--dark {
+  --bg: #222;
+  --fg: #fff;
+  --ok: #00bc8c;
+  --error: #ff8a7d;
+  --accent: #375a7f;
+  --link: #18d8a8;
+  --link-visited: #18d8a8;
+  --well: #303030;
+  --heading-bg: #444;
+  --line: #464545;
+  --notice-bg: #3498db;
+  --notice-fg: #fff;
+  --notice-line: #3498db;
+  --alert-bg: #e74c3c;
+  --alert-line: #e74c3c;
+  --nav-bg: #375a7f;
+  --nav-line: #2b4764;
+  --nav-fg: #fff;
+  --panel-bg: #303030;
+  --panel-fg: #fff;
+  --btn-bg: #464545;
+  --btn-fg: #fff;
+  --btn-border: 1px solid #464545;
+  --primary-bg: #375a7f;
+  --primary-border: 1px solid #375a7f;
+  --bar-fg: #fff;
+  --menu-bg: #303030;
+  --menu-fg: #fff;
+  --menu-border: 1px solid #464545;
+  --menu-active-bg: #375a7f;
+}
+
+/* The navbar. It carries the brand and, on the right, the two tool buttons. */
+.App--era-bootstrap .truffle-landing {
+  padding-top: 70px;
+}
+
+.App--era-bootstrap .truffle-landing::before {
+  content: 'Truffle';
+  content: 'Truffle' / '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  height: 50px;
+  padding: 0 15px;
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--nav-line);
+  color: var(--nav-fg);
+  font-size: 18px;
+  line-height: 50px;
+  text-align: left;
+}
+
+.App--era-bootstrap .truffle-tools {
+  position: fixed;
+  top: 8px;
+  right: 15px;
+  z-index: 6;
+  gap: 5px;
+}
+
+.App--era-bootstrap .truffle-btn {
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.App--era-bootstrap.App--light .truffle-btn:not(.truffle-btn--primary):hover {
+  background-color: #e6e6e6;
+  border-color: #adadad;
+}
+
+.App--era-bootstrap .truffle-btn--primary {
+  font-weight: 400;
+}
+
+.App--era-bootstrap.App--light .truffle-btn--primary:hover {
+  background-color: #286090;
+  border-color: #204d74;
+}
+
+.App--era-bootstrap.App--dark .truffle-btn:hover {
+  filter: brightness(1.15);
+}
+
+/* The jumbotron. */
+.App--era-bootstrap .truffle-hero__head {
+  margin-bottom: 20px;
+  padding: 40px 24px;
+  background: var(--well);
+  border-radius: 6px;
+}
+
+.App--era-bootstrap .truffle-wordmark {
+  font-size: clamp(2.75rem, 11vw, 63px);
+  font-weight: 500;
+}
+
+.App--era-bootstrap .truffle-tagline {
+  margin: 12px 0 0;
+  font-size: 21px;
+  font-weight: 200;
+  line-height: 1.4;
+}
+
+/* A panel with its heading strip. */
+.App--era-bootstrap .truffle-panel {
+  text-align: left;
+}
+
+.App--era-bootstrap .truffle-panel__title {
+  display: block;
+  margin: 0 -15px 15px;
+  padding: 10px 15px;
+  background: var(--heading-bg);
+  border-bottom: 1px solid var(--line);
+  border-radius: 3px 3px 0 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.App--era-bootstrap .truffle-search,
+.App--era-bootstrap .truffle-dates {
+  justify-content: flex-start;
+  gap: 5px;
+}
+
+.App--era-bootstrap .truffle-dates {
+  margin: 10px 0 15px;
+}
+
+.App--era-bootstrap .truffle-input:focus,
+.App--era-bootstrap .truffle-select:focus {
+  border-color: #66afe9;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(102, 175, 233, 0.6);
+  outline: 0;
+}
+
+/* The blue notice box, and the red one. */
+.App--era-bootstrap .truffle-note,
+.App--era-bootstrap .truffle-error {
+  margin: 0;
+  padding: 10px 15px;
+  border: 1px solid;
+  border-radius: 4px;
+  opacity: 1;
+}
+
+.App--era-bootstrap .truffle-note {
+  background: var(--notice-bg);
+  border-color: var(--notice-line);
+  color: var(--notice-fg);
+}
+
+.App--era-bootstrap .truffle-note small {
+  font-size: inherit;
+}
+
+.App--era-bootstrap .truffle-error {
+  margin-top: 10px;
+  background: var(--alert-bg);
+  border-color: var(--alert-line);
+}
+
+.App--era-bootstrap.App--dark .truffle-error {
+  color: #fff;
+}
+
+.App--era-bootstrap .truffle-rule {
+  border-top-color: var(--line);
+  opacity: 1;
+  margin: 20px 0;
+}
+
+.App--era-bootstrap .truffle-footer {
+  gap: 15px;
+  color: #777;
+}
+
+.App--era-bootstrap.App--dark .truffle-footer {
+  color: #aaa;
+}
+
+.App--era-bootstrap .truffle-loading {
+  gap: 10px;
+}
+
+.App--era-bootstrap .truffle-loading__title {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* The striped, moving progress bar. */
+.App--era-bootstrap .truffle-loading__bar {
+  height: 20px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--heading-bg);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.App--era-bootstrap .truffle-loading__bar-fill {
+  background-color: var(--accent);
+  background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+  background-size: 40px 40px;
+}
+
+@keyframes truffle-bootstrap-stripes {
+  from {
+    background-position: 40px 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .App--era-bootstrap .truffle-loading__bar-fill {
+    animation: truffle-bootstrap-stripes 2s linear infinite;
+  }
+}
+
+.App--era-bootstrap .truffle-pig-bubble {
+  font-style: normal;
+}
+
+@media (max-width: 767px) {
+  .App--era-bootstrap.App--landing .truffle-landing {
+    padding-top: 60px;
+  }
+
+  .App--era-bootstrap.App--landing .truffle-hero__head {
+    margin-bottom: 12px;
+    padding: 18px 15px;
+  }
+
+  .App--era-bootstrap.App--landing .truffle-wordmark {
+    font-size: 2.75rem;
+  }
+
+  .App--era-bootstrap.App--landing .truffle-tagline {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+
+  /* --panel-pad has several values here, so the shared phone rule cannot use it. */
+  .App--era-bootstrap.App--landing .truffle-panel {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .App--era-bootstrap.App--landing .truffle-panel__title {
+    margin-bottom: 10px;
+    padding: 7px 15px;
+  }
+
+  .App--era-bootstrap.App--landing .truffle-dates {
+    margin: 8px 0 0;
+  }
+
+  /* Still in the navbar, where the phone rules would otherwise push them down. */
+  .App--era-bootstrap.App--landing .truffle-tools {
+    margin-top: 0;
+  }
+
+  .App--era-bootstrap.App--landing .truffle-rule {
+    margin-bottom: 10px;
+  }
+}
+
+/* ====================================================================
+   2019-2021  Neumorphism
+   One soft colour for the page and everything on it. Shapes are raised
+   by a light from the top left and a shadow to the bottom right;
+   fields are pressed in the same way.
+   ==================================================================== */
+
+.App--era-neumorph {
+  --surface: #e0e5ec;
+  --light: #fff;
+  --shade: #a3b1c6;
+  --raised: 8px 8px 16px var(--shade), -8px -8px 16px var(--light);
+  --raised-small: 5px 5px 10px var(--shade), -5px -5px 10px var(--light);
+  --pressed: inset 5px 5px 10px var(--shade), inset -5px -5px 10px var(--light);
+
+  --bg: var(--surface);
+  --fg: #44476a;
+  --ok: #2f7d5b;
+  --error: #c0392b;
+  --accent: #5b4ee0;
+  --link: #5b4ee0;
+  --link-visited: #5b4ee0;
+  --font: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --panel-bg: var(--surface);
+  --panel-fg: #44476a;
+  --panel-border: 0;
+  --panel-radius: 28px;
+  --panel-shadow: var(--raised);
+  --panel-pad: 2rem;
+
+  --btn-bg: var(--surface);
+  --btn-fg: #44476a;
+  --btn-border: 0;
+  --btn-radius: 999px;
+  --btn-shadow: var(--raised-small);
+  --btn-pad: 0.7em 1.3em;
+  --primary-bg: var(--surface);
+  --primary-fg: var(--accent);
+  --primary-border: 0;
+  --field-bg: var(--surface);
+  --field-fg: #44476a;
+  --field-border: 0;
+  --field-radius: 999px;
+  --field-shadow: var(--pressed);
+  --field-pad: 0.7em 1.2em;
+  --bar-bg: var(--surface);
+  --bar-fg: #44476a;
+  --bar-border: 0;
+
+  --menu-bg: var(--surface);
+  --menu-fg: #44476a;
+  --menu-border: 0;
+  --menu-radius: 18px;
+  --menu-shadow: var(--raised);
+  --menu-active-bg: var(--surface);
+  --menu-active-fg: var(--accent);
+
+  --pet-rendering: auto;
+  --pet-filter: drop-shadow(6px 8px 7px var(--shade));
+}
+
+.App--era-neumorph.App--dark {
+  --surface: #2b2e33;
+  --light: #3a3e45;
+  --shade: #1c1e22;
+  --fg: #c9ced6;
+  --ok: #7fd6ab;
+  --error: #ff8f85;
+  --accent: #a59cff;
+  --link: #a59cff;
+  --link-visited: #a59cff;
+  --panel-fg: #c9ced6;
+  --btn-fg: #c9ced6;
+  --field-fg: #c9ced6;
+  --bar-fg: #c9ced6;
+  --menu-fg: #c9ced6;
+}
+
+.App--era-neumorph .truffle-hero__head {
+  margin-bottom: 2.25rem;
+}
+
+/* Embossed: the logo is the page itself, pushed up. */
+.App--era-neumorph .truffle-wordmark {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--surface) 78%, var(--fg));
+  text-shadow: 3px 3px 5px var(--shade), -3px -3px 5px var(--light);
+}
+
+/* In the preview bar the logo is a small button, so it is drawn in the text colour. */
+.App--era-neumorph .truffle-topbar .truffle-wordmark {
+  color: var(--fg);
+  text-shadow: none;
+}
+
+.App--era-neumorph .truffle-tagline {
+  margin: 0.9rem 0 0;
+  font-size: 1.1rem;
+}
+
+.App--era-neumorph .truffle-btn {
+  font-weight: 600;
+  transition: box-shadow 160ms ease;
+}
+
+.App--era-neumorph .truffle-btn:hover {
+  box-shadow: 3px 3px 6px var(--shade), -3px -3px 6px var(--light);
+}
+
+.App--era-neumorph .truffle-btn:active {
+  box-shadow: var(--pressed);
+}
+
+.App--era-neumorph .truffle-btn--primary {
+  padding: 0.7em 1.8em;
+  font-weight: 800;
+}
+
+.App--era-neumorph .truffle-search {
+  gap: 1rem;
+}
+
+.App--era-neumorph .truffle-dates {
+  gap: 0.9rem;
+  margin: 1.4rem 0;
+}
+
+/* The selected row of the menu is pressed in. */
+.App--era-neumorph .truffle-suggest__menu {
+  margin-top: 10px;
+  padding: 8px;
+}
+
+.App--era-neumorph .truffle-suggest__option--active {
+  box-shadow: var(--pressed);
+  font-weight: 700;
+}
+
+.App--era-neumorph .truffle-note {
+  margin: 0;
+}
+
+.App--era-neumorph .truffle-error {
+  margin: 1rem 0 0;
+  font-weight: 600;
+}
+
+/* Two round raised buttons. */
+.App--era-neumorph .truffle-tools {
+  gap: 1.1rem;
+  margin-top: 1.75rem;
+}
+
+.App--era-neumorph .truffle-tools .truffle-btn {
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* A groove scored into the surface. */
+.App--era-neumorph .truffle-rule {
+  height: 4px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: inset 1px 1px 2px var(--shade), inset -1px -1px 2px var(--light);
+  opacity: 1;
+  margin: 1.75rem 0 1.25rem;
+}
+
+.App--era-neumorph .truffle-footer {
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.App--era-neumorph .truffle-loading {
+  gap: 0.9rem;
+  padding: 2.25rem;
+}
+
+.App--era-neumorph .truffle-loading__bar {
+  height: 1.1rem;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  box-shadow: var(--pressed);
+}
+
+.App--era-neumorph .truffle-loading__bar-fill {
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 65%, #fff), var(--accent));
+}
+
+.App--era-neumorph .truffle-loading__step {
+  border-top: 0;
+}
+
+.App--era-neumorph .truffle-topbar {
+  box-shadow: 0 6px 12px var(--shade);
+}
+
+.App--era-neumorph .truffle-pig-bubble {
+  font-style: normal;
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .App--era-neumorph.App--landing .truffle-wordmark {
+    font-size: 3rem;
+  }
+
+  .App--era-neumorph.App--landing .truffle-hero__head {
+    margin-bottom: 1.25rem;
+  }
+
+  .App--era-neumorph.App--landing .truffle-tagline {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .App--era-neumorph.App--landing .truffle-panel {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-radius: 22px;
+  }
+
+  .App--era-neumorph.App--landing .truffle-search {
+    gap: 0.75rem;
+  }
+
+  .App--era-neumorph.App--landing .truffle-dates {
+    gap: 0.6rem;
+    margin: 0.9rem 0 0;
+  }
+
+  .App--era-neumorph.App--landing .truffle-tools {
+    margin-top: 1.1rem;
+  }
+
+  .App--era-neumorph.App--landing .truffle-tools .truffle-btn {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+
+  .App--era-neumorph.App--landing .truffle-rule {
+    margin-top: 0;
   }
 }
