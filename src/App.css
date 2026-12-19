@@ -1522,7 +1522,8 @@
   background: #fff;
 }
 
-.App--era-flat .truffle-topbar__input {
+/* The class sits on the box's wrapper, so name the field inside it. */
+.App--era-flat .truffle-topbar__input .truffle-input {
   padding: 0.35em 0.7em;
 }
 
@@ -2172,6 +2173,20 @@
     padding-left: min(var(--panel-pad), 1.1rem);
     padding-right: min(var(--panel-pad), 1.1rem);
   }
+
+  /* Wide-tracked capitals push the last top-bar button onto a row of its own. */
+  .App--era-flat .truffle-topbar__actions .truffle-btn {
+    letter-spacing: 0.04em;
+    padding-left: 0.7em;
+    padding-right: 0.7em;
+  }
+
+  /* The leather panel's padding is a three-value shorthand, which min() above
+     cannot take, so its sides are set outright. */
+  .App--styled.App--era-skeuo .truffle-panel {
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2384,6 +2399,7 @@
 }
 
 .App--era-flat {
+  --menu-bg: #fff; /* white in both themes: the dark theme's black would hide the dark text */
   --menu-fg: #2c3e50;
   --menu-border: 0;
   --menu-radius: 3px;
@@ -2434,6 +2450,7 @@
 }
 
 .App--era-neobrutal {
+  --menu-bg: #fff; /* white in both themes: the dark theme's black would hide the dark text */
   --menu-fg: #000;
   --menu-border: var(--line);
   --menu-radius: 12px;
@@ -2722,10 +2739,13 @@
 /* On short phones, pack from the top so what room is left is at the bottom,
    where the truffle rests. */
 @media (max-width: 767px) and (max-height: 700px) {
+  /* The bottom padding is the truffle's corner: where the page is too tall
+     to fit, it scrolls until the footer clears the truffle instead of ending
+     underneath it. */
   .App.App--landing .truffle-landing {
     justify-content: flex-start;
     padding-top: 0.4rem;
-    padding-bottom: 0.4rem;
+    padding-bottom: 5.25rem;
   }
 
   .App.App--landing .truffle-hero__head {
