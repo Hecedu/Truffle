@@ -94,6 +94,7 @@ function App() {
   const [isTopNavHidden, setIsTopNavHidden] = useState(false)
   const [isIframeLoading, setIsIframeLoading] = useState(false)
   const previewFrameRef = useRef<HTMLIFrameElement>(null)
+  const appRef = useRef<HTMLDivElement>(null)
   const [searchProgressState, setSearchProgressState] = useState<WaybackSearchProgress>({
     detail: 'Preparing archive search.',
     step: 'prepare',
@@ -359,9 +360,26 @@ function App() {
   }, [isThemeDark]);
 
 
+  // Browsers paint the page's own background where the app does not reach: behind
+  // iOS Safari's status bar and toolbar, and when the page is pulled past its ends.
+  // Give the document, and the browser's theme colour, the era's page colour.
+  useEffect(() => {
+    if (!appRef.current) return
+    const style = getComputedStyle(appRef.current)
+    // A page that is all gradient has no plain colour; its era names one in --browser-bg.
+    const isPlain = style.backgroundColor && style.backgroundColor !== 'transparent' && style.backgroundColor !== 'rgba(0, 0, 0, 0)'
+    const color = isPlain ? style.backgroundColor : style.getPropertyValue('--browser-bg').trim()
+    if (!color) return
+
+    document.documentElement.style.backgroundColor = color
+    document.body.style.backgroundColor = color
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color)
+  }, [era.id, isThemeDark, hasPreview])
+
   return (
     <>
     <div
+      ref={appRef}
       className={[
         'App',
         `App--era-${era.id}`,

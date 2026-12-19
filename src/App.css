@@ -1640,6 +1640,9 @@
 .App--era-material {
   --surface: #f5f6fa;
   --hero: linear-gradient(135deg, #6a11cb, #2575fc);
+  /* The page is the hero gradient with no plain colour under it: the colour the
+     gradient starts from is what the browser paints around the page. */
+  --browser-bg: #6a11cb;
   --bg:
     linear-gradient(174deg, transparent 44%, var(--surface) calc(44% + 1px)),
     var(--hero);
