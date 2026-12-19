@@ -602,7 +602,7 @@ function App() {
                     isTopNavHidden ?
                       <button
                         type='button'
-                        className='truffle-preview__show-nav'
+                        className='truffle-btn truffle-btn--small truffle-preview__show-nav'
                         onClick={() => setIsTopNavHidden(false)}
                         aria-label='Show top navigation'
                         title='Show top navigation'

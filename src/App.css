@@ -360,6 +360,9 @@
   border-color: transparent;
 }
 
+/* Brings the top bar back once it has been hidden. It is one of the era's own
+   buttons (.truffle-btn), floated over the corner of the archived page; eras whose
+   buttons are see-through give it a solid face at the end of the file. */
 .truffle-preview__show-nav {
   position: absolute;
   top: 0.5rem;
@@ -367,16 +370,6 @@
   z-index: 4;
   min-width: 2rem;
   min-height: 2rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #111;
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.28);
-}
-
-.truffle-preview__show-nav:hover,
-.truffle-preview__show-nav:focus-visible {
-  background: white;
 }
 
 /* The status bar along the bottom of the preview while the archived page loads.
@@ -4708,4 +4701,53 @@
   .App--era-bootstrap .truffle-status__bar-fill {
     animation: truffle-bootstrap-stripes 2s linear infinite;
   }
+}
+
+/* ====================================================================
+   The button that brings the top bar back, era by era
+   Most eras' own buttons already suit it. These four draw buttons that
+   only work on the era's own page, and this one floats over somebody
+   else's, so they get a solid face in the era's manner.
+   ==================================================================== */
+
+/* Flat: a solid block of the era's second colour instead of a white outline. */
+.App--era-flat .truffle-btn.truffle-preview__show-nav {
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+  border: var(--primary-border);
+  padding: 0.3em 0.7em;
+}
+
+/* Material: the floating action button. */
+.App--era-material .truffle-btn.truffle-preview__show-nav {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--elevation-4);
+}
+
+/* Neumorphism: its glow needs its own surface around it; here it just sits raised. */
+.App--era-neumorph .truffle-btn.truffle-preview__show-nav {
+  background: var(--surface);
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.3), inset 1px 1px 1px var(--light), inset -1px -1px 1px var(--shade);
+}
+
+/* Glass: frosted enough to read over any page. */
+.App--era-glass .truffle-btn.truffle-preview__show-nav {
+  background: rgba(255, 255, 255, 0.6);
+  color: #1d1b3a;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: 0 6px 18px rgba(60, 40, 140, 0.3);
+}
+
+.App--era-glass.App--dark .truffle-btn.truffle-preview__show-nav {
+  background: rgba(29, 27, 58, 0.6);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
 }
